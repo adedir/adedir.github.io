@@ -658,8 +658,10 @@ const prepare=()=>{ready=null;$('unwrap').disabled=true;showFiles();
  try{const r=extract(loaded,{off:false,inPerson:true});
   const label=isSample?'the sample statement':loaded.length===1?loaded[0].name:`${loaded.length} statements`;
   if(!r.orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement.`,true);return}
+  /* one recap per calendar year: keep only the most recent year in the files */
+  const yr=Math.max(...r.orders.map(o=>o.dt.getFullYear())),before=r.orders.length;r.orders=r.orders.filter(o=>o.dt.getFullYear()===yr);const skipped=before-r.orders.length;
   ready=r;$('unwrap').disabled=false;
-  msg(`Found ${plural(r.orders.length,'purchase')} in ${label}.`+(r.dupes?` Removed ${plural(r.dupes,'duplicate')} where statements overlapped.`:'')+' Add your name if you like, then unwrap.');
+  msg(`Found ${plural(r.orders.length,'purchase')} from ${yr} in ${label}.`+(skipped?` Left out ${plural(skipped,'purchase')} from earlier years.`:'')+(r.dupes?` Removed ${plural(r.dupes,'duplicate')} where statements overlapped.`:'')+' Add your name if you like, then unwrap.');
  }catch(err){msg(err.message||"Couldn't read those files.",true)}};
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({text:String(r.result),name:f.name});r.onerror=()=>rej(new Error(`Couldn't read ${f.name}.`));r.readAsText(f)});
 const readFiles=async list=>{const fs=[...(list||[])].filter(f=>/\.csv$/i.test(f.name)||/csv/.test(f.type));
