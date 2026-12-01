@@ -422,7 +422,9 @@ const LOGOS={
  crushedred:{big:'logos/crushed-red.png',small:'logos/crushed-red-icon.png'},
  beastcraftbbq:{big:'logos/beast-craft-bbq.png',small:'logos/beast-craft-bbq-icon.png',bg:'#303232'},
  thefattenedcaf:'logos/fattened-caf.png',
- lajoys:{big:'logos/lajoys.png',small:'logos/lajoys-icon.png'}
+ lajoys:{big:'logos/lajoys.png',small:'logos/lajoys-icon.png'},
+ stanleys:{big:'logos/stanleys.png',small:'logos/stanleys-icon.png'},
+ bd:'logos/bd.png'
 };
 const logoKey=n=>{const k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');return Object.keys(LOGOS).find(x=>k.startsWith(x))};
 const logoFor=(n,size='big')=>{const l=LOGOS[logoKey(n)];return !l?'':typeof l==='string'?l:(l[size]||l.big||'')};
