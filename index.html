@@ -730,7 +730,7 @@ async function shareCanvas(){
  x.fillStyle=th.ink;let ty=S.name?110:150;
  if(S.name){fitSz(`${S.name}'s year in food`,900,76,W-L*2,40);x.fillText(`${S.name}'s year in food`,L,ty+40);ty+=80}
  const m=money(S.total);fitSz(m,900,190,W-L*2,80);x.fillStyle=hi;x.fillText(m,L,ty+190);
- x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,36);x.fillText(`spent on ${plural(S.N,S.U)} in ${S.yrTxt}`,L,ty+250);x.globalAlpha=1;
+ x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,36);x.fillText(plural(S.N,S.U),L,ty+250);x.globalAlpha=1;
  /* middle: top spots with bars on the left, two facts on the right */
  let y=560;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
  const BX=640,bmx=S.top5[0][1],bw=BX-(L-14);x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
