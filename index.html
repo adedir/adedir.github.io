@@ -158,11 +158,9 @@ h1,h2,.big{perspective:700px}
 .tile small{display:block;font-weight:600;font-size:14px;opacity:.85}
 .tile strong{display:block;font-weight:900;font-size:clamp(26px,3.4vw,40px);line-height:1.05;margin:6px 0 4px;white-space:nowrap}
 .tile span{font-size:14px}
-.sum{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 22px;width:min(100%,460px);background:var(--ink);color:#fff;border-radius:18px;padding:26px}
-.sum h3{grid-column:1/-1;margin:0;font-weight:900;font-size:24px}
-.sum small{display:block;font-size:13px;opacity:.7;font-weight:600}
-.sum b{display:block;font-weight:900;font-size:20px;line-height:1.2}
-.sum ol{margin:4px 0 0;padding-left:1.2em;font-weight:600;font-size:15px}
+.sum{width:min(100%,360px,calc((100vh - 190px) * 9 / 16));aspect-ratio:9/16;border-radius:20px;overflow:hidden;box-shadow:0 18px 0 rgba(0,0,0,.18),0 30px 60px rgba(0,0,0,.25);background:rgba(0,0,0,.08)}
+.sum img{display:block;width:100%;height:100%}
+@media(max-width:760px){.sum{width:min(78vw,330px)}}
 .prog{position:fixed;top:14px;left:max(5vw,20px);right:max(5vw,20px);display:flex;gap:5px;z-index:3}
 .prog i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.35)}
 .prog i.on{background:rgba(255,255,255,.35)}
@@ -559,8 +557,9 @@ function render(O,name,refunds){
 
  $('s9p').textContent=`You went back to ${topTied.length>1&&topTied.length<=3?andList(topTied)+' '+plural(topC,'time')+' each':topS+' '+plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  const dayTxt=topDays.length>1?topDays.map(w=>WD[w]).join(' & '):WDL[topW],hourTxt=pks.length>1?pks.map(hourLbl).join(' & '):hourLbl(pk),monTxt=topMs.length>1?topMs.map(m=>m.slice(0,3)).join(' & '):MN[pm];
- SUM={name,yrTxt,N,total,ghN,span,top5:spots.slice(0,5),day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
- $('sum').innerHTML=`<h3>${esc(name?name+"'s":'My')} WashU Dining Recap ${esc(yrTxt)}</h3><div><small>${U==='order'?'Orders':'Purchases'}</small><b>${N}</b></div><div><small>Spent</small><b>${money(total)}</b></div><div><small>Top day</small><b>${esc(dayTxt)}</b></div><div><small>Top hour</small><b>${esc(hourTxt)}</b></div><div><small>Top month</small><b>${esc(monTxt)}</b></div><div><small>Longest streak</small><b>${plural(best,'day')}</b></div><div style="grid-column:1/-1"><small>Top spots</small><ol>${top5.map(([s,c])=>`<li>${esc(s)} (${c})</li>`).join('')}</ol></div>`;
+ const foodT=new Map;spots.forEach(([n,c])=>{const f=foodFor(n);foodT.set(f,(foodT.get(f)||0)+c)});
+ SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),foods:[...foodT].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([f])=>FOOD_NAME[f]||f),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
+ $('sum').innerHTML='';const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;im.src=c.toDataURL('image/png');$('sum').replaceChildren(im)}).catch(()=>{});
 }
 
 /* deck */
@@ -687,36 +686,60 @@ $('form').addEventListener('submit',e=>e.preventDefault());
 const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://washudiningwrapped.github.io/';
 const smsg=t=>{$('smsg').textContent=t};
 const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
-async function cardImage(){
- const imgs={};await Promise.all(SUM.top5.map(async([n])=>{const l=logoFor(n,'small');if(l)imgs[n]=await loadImg(l)}));
+const FOOD_NAME={panini:'Paninis',salad:'Salads',grilledcheese:'Grilled cheese',premade:'Grab & go',filipino:'Filipino food',sandwich:'Subs',noodles:'Noodles',burrito:'Burritos',pizza:'Pizza',ribs:'BBQ',smoothie:'Smoothies',coffee:'Coffee',saladjar:'Salad jars',burger:'Burgers',plate:'Rice plates',pastry:'Pastries',sushi:'Sushi',bowl:'Bowls'};
+const svgImg=(inner)=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600">${inner}</svg>`));
+/* Wrapped-style share card, 1080x1920: a patterned frame around a big picture of your
+   top spot, the year running up the side, two top-5 lists and two headline numbers. */
+const THEMES=[
+ {bg:'#F7F4F0',ink:'#161212',acc:'#F1B434',pat:'checker'},
+ {bg:'#161212',ink:'#ffffff',acc:'#FF6D6A',pat:'stripes'},
+ {bg:'#F7F4F0',ink:'#161212',acc:'#BA0C2F',pat:'rings'},
+ {bg:'#161212',ink:'#ffffff',acc:'#B5E3D8',pat:'dots'}];
+async function shareCanvas(){
+ const S=SUM,th=THEMES[[...(S.name||'Forest')+S.topS].reduce((a,ch)=>a+ch.charCodeAt(0),0)%THEMES.length];
+ const top=S.topS,logo=logoFor(top,'big');
+ const [lg,food]=await Promise.all([logo?loadImg(logo):null,svgImg(FOOD_ART[foodFor(top)](th.acc==='#161212'?'#F1B434':th.acc))]);
  try{await Promise.all(['900 120px Archivo','800 40px Archivo','600 30px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
- const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const S=SUM;
- const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#d0163b');g.addColorStop(.5,'#BA0C2F');g.addColorStop(1,'#971B2F');x.fillStyle=g;x.fillRect(0,0,W,H);
- [[980,160,330,'#971B2F',.55],[140,1650,300,'#971B2F',.5],[900,1380,200,'#F1B434',.22],[90,520,140,'#FF6D6A',.25]].forEach(([cx,cy,r,col,a])=>{x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()});x.globalAlpha=1;
+ const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
  const F=(w,sz)=>`${w} ${sz}px Archivo, system-ui, sans-serif`;
- const fit=(t,w,sz,max)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>20){sz-=2;x.font=F(w,sz)}return sz};
- const pad=90;x.fillStyle='#fff';x.textBaseline='alphabetic';
- x.font=F(600,38);x.fillText(`WashU Dining Recap ${S.yrTxt}`,pad,170);
- const title=(S.name?S.name+"'s":'My')+' year in food';fit(title,900,84,W-pad*2);x.fillText(title,pad,270);
- x.font=F(900,230);x.fillText(String(S.N),pad,530);const nw=x.measureText(String(S.N)).width;
- x.font=F(800,44);x.fillText(S.ghN===S.N?'Grubhub orders':'campus dining',pad+nw+34,440);x.fillText(S.ghN===S.N?'on campus':'purchases',pad+nw+34,494);
- x.font=F(900,120);x.fillText('$'+S.total.toFixed(2),pad,690);x.font=F(600,36);x.globalAlpha=.9;x.fillText(`spent, ${S.span}`,pad,745);x.globalAlpha=1;
- /* stat tiles */
- const tiles=[['Top day',S.day],['Top hour',S.hour],['Top month',S.month],['Longest streak',S.streak+(S.streak===1?' day':' days')]];
- const tw=(W-pad*2-30)/2,th=170;tiles.forEach(([k,v],i)=>{const tx=pad+(i%2)*(tw+30),ty=810+Math.floor(i/2)*(th+30);
-  x.fillStyle='rgba(0,0,0,.22)';x.beginPath();x.roundRect(tx,ty,tw,th,28);x.fill();
-  x.fillStyle='#fff';x.globalAlpha=.85;x.font=F(600,32);x.fillText(k,tx+34,ty+60);x.globalAlpha=1;fit(v,900,62,tw-68);x.fillText(v,tx+34,ty+132)});
- /* top spots with bars */
- let y=1300;x.font=F(800,44);x.fillStyle='#fff';x.fillText('Top spots',pad,y);y+=40;
- const cols=['#F1B434','#FF6D6A','#B5E3D8','#ffffff','#D7D2CB'],mx=S.top5[0][1];
- S.top5.forEach(([n,cnt],i)=>{const ry=y+i*82;x.fillStyle='rgba(255,255,255,.72)';x.beginPath();x.roundRect(pad,ry,W-pad*2,64,16);x.fill();
-  const bw=Math.max(64,(W-pad*2)*cnt/mx);x.fillStyle=cols[i];x.beginPath();x.roundRect(pad,ry,bw,64,16);x.fill();
-  let lx=pad+24;const im=imgs[n];
-  if(im){x.fillStyle=logoBg(n);x.beginPath();x.arc(pad+36,ry+32,27,0,7);x.fill();const z=44,k=Math.min(z/im.width,z/im.height),iw=im.width*k,ih=im.height*k;x.drawImage(im,pad+36-iw/2,ry+32-ih/2,iw,ih);lx=pad+76}
-  x.fillStyle='#161212';const label=`${i+1}. ${n}`;fit(label,800,34,W-pad-160-lx);
-  x.fillText(label,lx,ry+44);
-  x.fillStyle='#161212';x.font=F(900,36);x.textAlign='right';x.fillText(String(cnt),W-pad-22,ry+45);x.textAlign='left'});
- return new Promise(r=>c.toBlob(r,'image/png'))}
+ const clip=(t,w,sz,max)=>{x.font=F(w,sz);if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…'};
+ const fitSz=(t,w,sz,max,min=24)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>min){sz-=2;x.font=F(w,sz)}return sz};
+ x.fillStyle=th.bg;x.fillRect(0,0,W,H);
+ /* patterned frame */
+ const PH=1000;x.save();x.beginPath();x.rect(0,0,W,PH);x.clip();
+ const A=th.ink,B=th.bg;x.fillStyle=B;x.fillRect(0,0,W,PH);x.fillStyle=A;
+ if(th.pat==='checker'){const q=64;for(let yy=0;yy<PH;yy+=q)for(let xx=0;xx<W;xx+=q)if(((xx+yy)/q)%2===0)x.fillRect(xx,yy,q,q)}
+ else if(th.pat==='stripes'){x.lineWidth=26;x.strokeStyle=A;for(let k=-PH;k<W+PH;k+=56){x.beginPath();x.moveTo(k,0);x.lineTo(k+PH*.55,PH);x.stroke()}}
+ else if(th.pat==='rings'){x.lineWidth=24;x.strokeStyle=A;for(let r=30;r<1700;r+=56){x.beginPath();x.arc(W*.95,PH*.92,r,0,7);x.stroke()}}
+ else{x.fillRect(0,0,W,PH);x.fillStyle=B;const q=96;for(let yy=q/2,row=0;yy<PH+q;yy+=q*.86,row++)for(let xx=(row%2?q/2:0);xx<W+q;xx+=q){x.beginPath();x.arc(xx,yy,30,0,7);x.fill()}}
+ /* a loose scribble across the frame, like a marker doodle */
+ x.strokeStyle=th.acc;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(30,700);x.bezierCurveTo(300,520,120,960,520,880);x.bezierCurveTo(820,820,760,980,1050,900);x.stroke();
+ x.restore();
+ /* the year, running up the left side */
+ const yr=S.yrTxt.replace(' to ','–');x.save();x.translate(196,880);x.rotate(-Math.PI/2);
+ const ysz=fitSz(yr,900,220,780,90);x.font=F(900,ysz);x.lineJoin='round';x.lineWidth=16;x.strokeStyle=th.bg;x.strokeText(yr,0,0);x.fillStyle=th.acc;x.fillText(yr,0,0);x.lineWidth=4;x.strokeStyle=th.ink;x.strokeText(yr,0,0);x.restore();
+ /* the picture: your top spot's food, with its logo as a sticker */
+ const ix=220,iy=90,iz=790;x.fillStyle=th.bg;x.fillRect(ix-14,iy-14,iz+28,iz+28);
+ const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,th.acc);ig.addColorStop(1,th.acc==='#F1B434'?'#e39a12':th.acc==='#FF6D6A'?'#e24c4a':th.acc==='#BA0C2F'?'#971B2F':'#7fc9b7');x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
+ x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();
+ x.fillStyle='rgba(255,255,255,.16)';[[ix+iz*.18,iy+iz*.2,90],[ix+iz*.85,iy+iz*.15,60],[ix+iz*.12,iy+iz*.85,70]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});
+ if(food){x.globalAlpha=.97;x.drawImage(food,ix+iz*.06,iy+iz*.02,iz*.88,iz*.88);x.globalAlpha=1}
+ x.restore();
+ if(lg){const r=150,cx=ix+iz-r*.75,cy=iy+iz-r*.7;x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.arc(cx,cy+12,r,0,7);x.fill();x.fillStyle=logoBg(top);x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=10;x.strokeStyle=th.bg;x.stroke();
+  const z=r*1.45,k=Math.min(z/lg.width,z/lg.height);x.drawImage(lg,cx-lg.width*k/2,cy-lg.height*k/2,lg.width*k,lg.height*k)}
+ else{x.font=F(900,60);x.fillStyle='#fff';x.fillText(clip(top,900,60,iz-60),ix+30,iy+iz-40)}
+ /* lists */
+ const L=80,R=570,cw=440;let y=1110;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.fillText('Top Foods',R,y);x.globalAlpha=1;
+ S.top5.forEach(([n],i)=>{x.font=F(800,42);x.fillText(`${i+1}`,L,y+68+i*62);x.fillText(clip(n,800,42,cw-50),L+46,y+68+i*62)});
+ S.foods.forEach((f,i)=>{x.font=F(800,42);x.fillText(`${i+1}`,R,y+68+i*62);x.fillText(clip(f,800,42,cw-50),R+46,y+68+i*62)});
+ y=1530;x.globalAlpha=.75;x.font=F(600,32);x.fillText(S.U==='order'?'Orders':'Purchases',L,y);x.fillText('Spent',R,y);x.globalAlpha=1;
+ x.font=F(900,104);x.fillText(S.N.toLocaleString('en-US'),L,y+110);const m=money(S.total);fitSz(m,900,104,W-R-60,50);x.fillText(m,R,y+110);
+ /* footer */
+ x.fillStyle=th.ink;x.beginPath();x.arc(L+34,1810,34,0,7);x.fill();x.fillStyle=th.bg;x.font=F(900,40);x.textAlign='center';x.fillText('W',L+34,1824);
+ x.fillStyle=th.ink;x.textAlign='left';x.font=F(800,32);if(S.name)x.fillText(clip(`${S.name}'s year`,800,32,330),L+86,1822);
+ x.textAlign='right';x.font=F(900,34);x.fillText('WASHU DINING RECAP',W-L,1822);x.textAlign='left';
+ return c}
+async function cardImage(){const c=await shareCanvas();return new Promise(r=>c.toBlob(r,'image/png'))}
 const fileName=()=>`washu-dining-recap-${(SUM.name||'my').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${SUM.yrTxt.replace(/\s+/g,'')}.png`;
 const busy=(b,on)=>{$(b).disabled=on};
 $('save').addEventListener('click',async()=>{if(!SUM)return;busy('save',true);
