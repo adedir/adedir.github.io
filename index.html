@@ -82,6 +82,19 @@ h1,h2,.big{perspective:700px}
 .btn{min-height:46px;padding:0 18px;border-radius:23px;border:0;font:800 16px Archivo,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
 .btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .btn:disabled{opacity:.5;cursor:wait}
+.btn.go{position:relative;overflow:hidden;width:100%;min-height:60px;border-radius:30px;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;background:linear-gradient(100deg,#e8452c,#ff3d7f,#7a5cff,#f2b705,#e8452c);background-size:300% 100%;box-shadow:0 8px 0 #8f1d2b,0 18px 30px rgba(232,69,44,.35);transition:transform .15s,box-shadow .15s}
+.btn.go svg{width:24px;height:24px;flex:none}
+.btn.go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%)}
+.btn.go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 0 #8f1d2b,0 22px 36px rgba(232,69,44,.4)}
+.btn.go:active:not(:disabled){transform:translateY(5px);box-shadow:0 3px 0 #8f1d2b,0 8px 16px rgba(232,69,44,.3)}
+.btn.go:disabled{background:#d9d2c7;color:#7a7268;box-shadow:0 6px 0 #bdb4a6;cursor:not-allowed;opacity:1}
+.btn.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.files{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
+.files:empty{display:none}
+.files li{display:inline-flex;align-items:center;gap:6px;background:#fff;border:2px solid rgba(0,0,0,.12);border-radius:20px;padding:4px 6px 4px 12px;font-size:14px;font-weight:600;max-width:100%}
+.files li span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.files button{width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.08);color:var(--ink);font:900 15px Archivo,sans-serif;cursor:pointer;flex:none}
+.files button:hover{background:rgba(0,0,0,.16)}
 .c7 .btn:not(.alt){background:var(--tomato)}
 .btn:focus-visible{outline:3px solid var(--tomato);outline-offset:2px}
 .how{font-size:14px;border-top:1px dashed rgba(0,0,0,.2);padding-top:12px}
@@ -159,6 +172,9 @@ h1,h2,.big{perspective:700px}
 .fly svg{animation:var(--spin) var(--sd) linear infinite}
 .card:not(.cur) .fx *{animation-play-state:paused}
 .burst{animation:burst var(--bd,1.1s) cubic-bezier(.15,.7,.3,1) forwards}
+.btn.go:not(:disabled){animation:gogrd 6s linear infinite}
+.btn.go:not(:disabled)::after{animation:shine 2.6s ease-in-out .6s infinite}
+.btn.go:not(:disabled) svg{animation:nudge 1.2s ease-in-out infinite}
 .card.on .words.anim>.big{animation:punch .9s cubic-bezier(.2,1.6,.4,1) .1s both}
 .card.on .row .f{animation:growX 1s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(.45s + var(--i,0)*90ms)}
 .card.on .sticker{animation:stamp .9s cubic-bezier(.3,1.3,.5,1) .55s both,bob 2.6s ease-in-out 1.5s infinite alternate}
@@ -182,6 +198,9 @@ h1,h2,.big{perspective:700px}
 .bowl{transform-box:fill-box;transform-origin:50% 100%}
 @keyframes stamp{0%{opacity:0;transform:scale(2.4) rotate(-30deg)}60%{opacity:1;transform:scale(.92) rotate(4deg)}100%{transform:rotate(-4deg)}}
 @keyframes bob{to{translate:0 -10px;rotate:3deg}}
+@keyframes gogrd{to{background-position:300% 0}}
+@keyframes shine{0%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+@keyframes nudge{50%{transform:translateX(5px)}}
 @keyframes popin{0%{opacity:0;transform:scale(.4) rotate(12deg)}100%{opacity:1;transform:none}}
 @keyframes punch{0%{opacity:0;transform:scale(.25) rotate(-10deg)}100%{opacity:1;transform:none}}
 @keyframes flow{to{transform:translateX(-50%)}}
@@ -229,11 +248,13 @@ h1,h2,.big{perspective:700px}
           <span>or click to choose files. Add several statements to cover more months.</span>
           <input type="file" id="file" accept=".csv,text/csv" multiple>
         </label>
+        <ul class="files" id="files" aria-label="Statements added"></ul>
         <label for="name">Your first name, for the cards (optional)
           <input type="text" id="name" autocomplete="off" placeholder="Forest">
         </label>
-                <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
         <p class="msg" id="msg" role="status"></p>
+        <button type="button" class="btn go" id="unwrap" disabled><span>Unwrap my year</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h13M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        <div class="btns"><button type="button" class="btn alt" id="sample">Try a sample statement</button></div>
         <div class="how">
           <h3>How do I get my CSV files?</h3>
           <ol>
@@ -333,7 +354,7 @@ function readTx(text,name){
 /* merge several statements: a row that shows up in more than one file (overlapping date ranges) counts once */
 function mergeTx(files){
  const best=new Map;let dupes=0;
- files.forEach(f=>{const per=new Map;readTx(f.text,f.name).forEach(t=>{const k=t.dt.getTime()+'|'+t.desc+'|'+t.amt.toFixed(2);if(!per.has(k))per.set(k,[]);per.get(k).push(t)});
+ files.forEach(f=>{const per=new Map;readTx(f.text,f.name).forEach(t=>{const k=t.dt.getTime()+'|'+t.desc.replace(/[\u2018\u2019]/g,"'").replace(/\s+/g,' ').toLowerCase()+'|'+t.amt.toFixed(2);if(!per.has(k))per.set(k,[]);per.get(k).push(t)});
   per.forEach((list,k)=>{const cur=best.get(k);if(!cur)best.set(k,list);else{dupes+=Math.min(cur.length,list.length);if(list.length>cur.length)best.set(k,list)}})});
  return {tx:[...best.values()].flat(),dupes}}
 function extract(files,opt){
@@ -593,28 +614,42 @@ $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('cl
 document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text]'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
 
 const msg=(t,err)=>{$('msg').textContent=t;$('msg').classList.toggle('err',!!err)};
-let lastFiles=null,lastLabel='';
-const run=(files,label,fallbackName='')=>{lastFiles=files;lastLabel=label;
- try{const {orders,refunds,dupes}=extract(files,{off:false,inPerson:true});
-  if(!orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement with descriptions like "Cafe_Building_Online_Grubhub".`,true);return}
-  render(orders,$('name').value.trim()||fallbackName,refunds);msg(`Found ${plural(orders.length,'purchase')} in ${label}.`+(dupes?` Skipped ${plural(dupes,'duplicate row')} where statements overlapped.`:''));
-  setup(true);if(document.activeElement)document.activeElement.blur();requestAnimationFrame(()=>go(1));
- }catch(err){msg(err.message||'Couldn\'t read those files.',true)}};
+/* statements are collected first; the recap only starts when the Unwrap button is pressed */
+let loaded=[],ready=null,isSample=false;
+const showFiles=()=>{$('files').innerHTML=isSample?'':loaded.map((f,i)=>`<li><span>${esc(f.name)}</span><button type="button" data-i="${i}" aria-label="Remove ${esc(f.name)}">×</button></li>`).join('')};
+const prepare=()=>{ready=null;$('unwrap').disabled=true;showFiles();
+ if(!loaded.length){msg('');return}
+ try{const r=extract(loaded,{off:false,inPerson:true});
+  const label=isSample?'the sample statement':loaded.length===1?loaded[0].name:`${loaded.length} statements`;
+  if(!r.orders.length){msg(`No campus dining purchases found in ${label}. Check that it's a Bear Bucks or Meal Points statement.`,true);return}
+  ready=r;$('unwrap').disabled=false;
+  msg(`Found ${plural(r.orders.length,'purchase')} in ${label}.`+(r.dupes?` Removed ${plural(r.dupes,'duplicate')} where statements overlapped.`:'')+' Add your name if you like, then unwrap.');
+ }catch(err){msg(err.message||"Couldn't read those files.",true)}};
 const readText=f=>new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res({text:String(r.result),name:f.name});r.onerror=()=>rej(new Error(`Couldn't read ${f.name}.`));r.readAsText(f)});
 const readFiles=async list=>{const fs=[...(list||[])].filter(f=>/\.csv$/i.test(f.name)||/csv/.test(f.type));
  if(!fs.length){msg('Choose one or more .csv files.',true);return}
  if(fs.some(f=>f.size>5e6)){msg('One of those files is too big for a statement.',true);return}
- try{const files=await Promise.all(fs.map(readText));run(files,files.length===1?files[0].name:`${files.length} statements`)}catch(err){msg(err.message,true)}};
+ try{const got=await Promise.all(fs.map(readText));
+  if(isSample){loaded=[];isSample=false}
+  let same=0;
+  for(const f of got){readTx(f.text,f.name);if(loaded.some(x=>x.text===f.text)){same++;continue}loaded.push(f)}
+  prepare();if(same&&ready)msg($('msg').textContent+` (${plural(same,'file')} you'd already added ${same===1?'was':'were'} skipped.)`);
+ }catch(err){msg(err.message,true)}
+ $('file').value=''};
 $('file').addEventListener('change',e=>readFiles(e.target.files));
+$('files').addEventListener('click',e=>{const b=e.target.closest('button[data-i]');if(!b)return;loaded.splice(+b.dataset.i,1);prepare()});
+const begin=()=>{if(!ready)return;render(ready.orders,$('name').value.trim()||(isSample?'Forest':''),ready.refunds);setup(true);if(document.activeElement)document.activeElement.blur();requestAnimationFrame(()=>go(1))};
+$('unwrap').addEventListener('click',begin);
+$('name').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();begin()}});
 const drop=$('drop');
 ['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
 ['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
 drop.addEventListener('drop',e=>readFiles(e.dataTransfer.files));
-$('sample').addEventListener('click',()=>run([{text:SAMPLE,name:'the sample statement'}],'the sample statement','Forest'));
+$('sample').addEventListener('click',()=>{loaded=[{text:SAMPLE,name:'the sample statement'}];isSample=true;prepare()});
 $('form').addEventListener('submit',e=>e.preventDefault());
 
 /* share card: drawn on a canvas at Instagram-story size */
-const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://asparkowl.github.io/washu-grubhub-wrapped/';
+const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:'https://washudiningwrapped.github.io/';
 const smsg=t=>{$('smsg').textContent=t};
 const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 async function cardImage(){
