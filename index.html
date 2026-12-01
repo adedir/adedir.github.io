@@ -560,7 +560,7 @@ function render(O,name,refunds){
  $('s9p').textContent=`You went back to ${topTied.length>1&&topTied.length<=3?andList(topTied)+' '+plural(topC,'time')+' each':topS+' '+plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  const dayTxt=topDays.length>1?topDays.map(w=>WD[w]).join(' & '):WDL[topW],hourTxt=pks.length>1?pks.map(hourLbl).join(' & '):hourLbl(pk),monTxt=topMs.length>1?topMs.map(m=>m.slice(0,3)).join(' & '):MN[pm];
  SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
- $('sum').innerHTML='';const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;im.src=c.toDataURL('image/png');$('sum').replaceChildren(im)}).catch(()=>{});
+ $('sum').innerHTML='';const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;c.toBlob(b=>{if(SUM!==mySum||!b)return;im.src=URL.createObjectURL(b);$('sum').replaceChildren(im)},'image/png')}).catch(()=>{});
 }
 
 /* deck */
@@ -688,7 +688,7 @@ const SITE=/^https?:/.test(location.protocol)?location.origin+location.pathname:
 const smsg=t=>{$('smsg').textContent=t};
 const loadImg=src=>new Promise(r=>{const im=new Image();im.onload=()=>r(im);im.onerror=()=>r(null);im.src=src});
 const FOOD_NAME={panini:'Paninis',salad:'Salads',grilledcheese:'Grilled cheese',premade:'Grab & go',filipino:'Filipino food',sandwich:'Subs',noodles:'Noodles',burrito:'Burritos',pizza:'Pizza',ribs:'BBQ',smoothie:'Smoothies',coffee:'Coffee',saladjar:'Salad jars',burger:'Burgers',plate:'Rice plates',pastry:'Pastries',sushi:'Sushi',bowl:'Bowls'};
-const svgImg=(inner)=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="600" height="600">${inner}</svg>`));
+const svgImg=(inner)=>loadImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" width="1600" height="1600">${inner}</svg>`));
 /* Wrapped-style share card, 1080x1920: a patterned frame around a big picture of your
    top spot, the year running up the side, two top-5 lists and two headline numbers. */
 const THEMES=[
@@ -701,7 +701,7 @@ async function shareCanvas(){
  const top=S.topS,logo=logoFor(top,'big');
  const [lg,food]=await Promise.all([logo?loadImg(logo):null,svgImg(FOOD_ART[foodFor(top)](th.acc==='#161212'?'#F1B434':th.acc))]);
  try{await Promise.all(['900 120px Archivo','800 40px Archivo','600 30px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
- const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+ const W=1080,H=1920,Q=2,c=document.createElement('canvas');c.width=W*Q;c.height=H*Q;const x=c.getContext('2d');x.scale(Q,Q);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  const F=(w,sz)=>`${w} ${sz}px Archivo, system-ui, sans-serif`;
  const clip=(t,w,sz,max)=>{x.font=F(w,sz);if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…'};
  const fitSz=(t,w,sz,max,min=24)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>min){sz-=2;x.font=F(w,sz)}return sz};
