@@ -726,6 +726,8 @@ async function shareCanvas(){
  let bc=(th.acc.match(/\d+(\.\d+)?/g)||[]).map(Number);if(bc.length<3){const h=th.acc.replace('#','');bc=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
  const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;for(let t=0;t<8&&(darkBg?lum(bc)<.5:lum(bc)>.75);t++)bc=mix(bc,darkBg?[255,255,255]:[0,0,0],.2);
  const hi=rgb(bc);
+ const readable=c=>{for(let t=0;t<8&&(darkBg?lum(c)<.42:lum(c)>.78);t++)c=mix(c,darkBg?[255,255,255]:[0,0,0],.2);return rgb(c)};
+ const barCols=minis.map(im=>{const c=im&&logoColor(im);return c?readable(c):hi});
  /* top: whose year it is, and the total */
  x.fillStyle=th.ink;let ty=S.name?110:150;
  if(S.name){fitSz(`${S.name}'s year in food`,900,76,W-L*2,40);x.fillText(`${S.name}'s year in food`,L,ty+40);ty+=80}
@@ -734,7 +736,7 @@ async function shareCanvas(){
  /* middle: top spots with bars on the left, two facts on the right */
  let y=560;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
  const BX=640,bmx=S.top5[0][1],bw=BX-(L-14);x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
- S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62,cy=by-16;x.save();x.globalAlpha=.45;x.fillStyle=hi;x.beginPath();x.roundRect(L-14,by-44,Math.max(70,bw*cnt/bmx),56,12);x.fill();x.restore();
+ S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62,cy=by-16;x.save();x.globalAlpha=darkBg?.65:.5;x.fillStyle=barCols[i];x.beginPath();x.roundRect(L-14,by-44,Math.max(70,bw*cnt/bmx),56,12);x.fill();x.restore();
   /* the spot's logo in a little circle */
   const cx=L+12,r=24,im=minis[i];x.fillStyle=im?logoBg(n):hi;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
   if(im){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const k=Math.min(r*1.5/im.width,r*1.5/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);x.restore()}
