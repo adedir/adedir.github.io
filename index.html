@@ -64,6 +64,35 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .c6{--b1:#FF6D6A;--b2:#B5E3D8;--b3:#F1B434}
 .c7::before{background:linear-gradient(140deg,#ffffff,var(--paper) 50%,var(--wgray))}
 .c7{color:var(--ink);--b1:#BA0C2F;--b2:#215732;--b3:#F1B434}
+.c8::before{background:linear-gradient(140deg,#a8213a,var(--dred) 55%,#6e1322)}
+.c8{--b1:#F1B434;--b2:#FF6D6A;--b3:#ffffff}
+.quiz{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;width:100%}
+.qopt{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-height:150px;padding:16px 10px;border:3px solid rgba(255,255,255,.35);border-radius:18px;background:rgba(255,255,255,.1);color:#fff;font:800 17px Archivo,sans-serif;cursor:pointer;transition:transform .2s,background .3s,border-color .3s,opacity .3s}
+.qopt:hover:not(:disabled){transform:translateY(-3px) rotate(-1deg);background:rgba(255,255,255,.18)}
+.qopt:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.qopt .qart{width:76px;height:76px;border-radius:50%;background:#fff;display:grid;place-items:center;overflow:hidden;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.qopt .qart img{width:80%;height:80%;object-fit:contain}
+.qopt .qart svg{width:86%;height:86%}
+.qopt.right{background:#215732;border-color:#B5E3D8;opacity:1}
+.qopt.wrong{background:rgba(0,0,0,.25);border-color:#FF6D6A}
+.qopt.dim{opacity:.4}
+.qopt .qmark{position:absolute;top:8px;right:10px;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;font-size:18px}
+.qopt.right .qmark{background:#B5E3D8;color:#13322B}
+.qopt.wrong .qmark{background:#FF6D6A;color:#fff}
+.qopt:disabled{cursor:default}
+.race{width:100%;display:flex;flex-direction:column;gap:10px}
+.rmonth{font-weight:900;font-size:clamp(34px,5vw,58px);line-height:1;color:#F1B434;font-variant-numeric:tabular-nums}
+.rbars{position:relative;width:100%;height:calc(5 * 58px)}
+.rrow{position:absolute;left:0;right:0;height:48px;display:grid;grid-template-columns:minmax(7.5em,11em) minmax(0,1fr) 3em;gap:10px;align-items:center;font-weight:700;transition:transform .7s cubic-bezier(.45,0,.2,1),opacity .5s}
+.rrow .nm{gap:0}
+.rrow .rt{height:36px;border-radius:8px;background:rgba(255,255,255,.1);overflow:hidden}
+.rrow .rf{display:block;height:100%;border-radius:8px;transition:width .7s cubic-bezier(.45,0,.2,1)}
+.rrow b{text-align:right;font-weight:900;font-size:20px;font-variant-numeric:tabular-nums}
+.btn.alt.light-on-dark{color:#fff;border-color:#fff;align-self:flex-start;min-height:44px}
+.rrow .nm>span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:760px){.rrow{font-size:13px}.rrow .mini{width:24px;height:24px;margin-right:5px}.rrow .mini img{width:18px;height:18px}.qopt{min-height:120px;font-size:15px}.qopt .qart{width:58px;height:58px}.rrow{grid-template-columns:minmax(6.5em,8em) minmax(0,1fr) 2.4em;height:40px}.rbars{height:calc(5 * 48px)}.rrow .rt{height:30px}}
+.qopt.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .w{display:inline-block;transform-origin:50% 100%}
 h1,h2,.big{perspective:700px}
 .ticket{background:var(--paper);color:var(--ink);width:min(100%,440px);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 0 rgba(0,0,0,.2)}
@@ -278,6 +307,10 @@ h1,h2,.big{perspective:700px}
     <div class="words anim"><p class="kick">All in, you spent</p><p class="big" id="s2n"></p><p id="s2p"></p></div>
     <div class="pic anim"><div class="receipt" id="receipt"></div></div>
   </section>
+  <section class="card c8" id="quizCard" hidden>
+    <div class="words anim"><p class="kick">Quick quiz</p><h2>Which spot was your #1?</h2><p id="quizP">Make your guess. Your answer comes next.</p></div>
+    <div class="pic anim"><div class="quiz" id="quiz" role="group" aria-label="Guess your top spot"></div></div>
+  </section>
   <section class="card c3" hidden>
     <div class="words anim"><p class="kick">Your number one spot</p><h2 id="s3h"></h2><p id="s3p"></p></div>
     <div class="pic anim"><div class="fig"><svg id="ring" aria-label="Share of orders from the top spot"></svg><div class="sticker" id="topLogo" hidden><img alt=""></div></div></div>
@@ -285,6 +318,10 @@ h1,h2,.big{perspective:700px}
   <section class="card c4" hidden>
     <div class="words anim"><p class="kick">Your top spots</p><h2>The rotation</h2><p id="s4p"></p></div>
     <div class="pic anim"><div class="bars" id="top"></div></div>
+  </section>
+  <section class="card c6" id="raceCard" hidden>
+    <div class="words anim"><p class="kick">The race for #1</p><h2 id="raceH"></h2><p id="raceP"></p><div class="btns"><button type="button" class="btn alt light-on-dark" id="replay">Replay the race</button></div></div>
+    <div class="pic anim"><div class="race"><div class="rmonth" id="rmonth"></div><div class="rbars" id="rbars"></div></div></div>
   </section>
   <section class="card c5" hidden>
     <div class="words anim"><p class="kick">When you eat</p><h2 id="s5h"></h2><p id="s5p"></p></div>
@@ -433,7 +470,7 @@ const FOOD_ART={
 const FOODS={village:'plate',stanleys:'sushi',collinsfarms:['panini','salad'],ibbys:'grilledcheese',pawsgo:'premade',thefattenedcaf:'filipino',subway:'sandwich',corner17:'noodles',qdoba:'burrito',crushedred:'pizza',beastcraftbbq:'ribs',cafebergson:'smoothie',coffeestamp:'coffee',lajoys:'coffee',farmersfridge:'saladjar','1853grill':'burger',bd:'plate',cherrytree:'pastry'};
 const foodFor=(n,i=0)=>{const k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');const hit=Object.keys(FOODS).find(x=>k===x||(x.length>2&&k.startsWith(x)));const f=hit?FOODS[hit]:'bowl';return Array.isArray(f)?f[i%f.length]:f};
 /* rendering */
-let SUM=null;
+let SUM=null,RACE=null,raceT=0;
 const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
 let observers=[];
 function render(O,name,refunds){
@@ -480,6 +517,32 @@ function render(O,name,refunds){
  const ob2=new ResizeObserver(drawRing);ob2.observe(ring);observers.push(ob2);
 
  const top5=spots.slice(0,5);
+ /* quiz: your #1 plus up to three runners-up, in a shuffled order */
+ const qCard=$('quizCard'),qn=Math.min(4,spots.length);
+ if(qn<2||topTied.length>1){qCard.dataset.skip='1'}else{delete qCard.dataset.skip;
+  const opts=spots.slice(0,qn).map(([n])=>n);for(let k=opts.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[opts[k],opts[r]]=[opts[r],opts[k]]}
+  const art=n=>{const l=logoFor(n,'small');return l?`<span class="qart" style="background:${logoBg(n)}"><img src="${l}" alt=""></span>`:`<span class="qart"><svg viewBox="0 0 100 100">${FOOD_ART[foodFor(n)]('#F1B434')}</svg></span>`};
+  $('quiz').innerHTML=opts.map(n=>`<button type="button" class="qopt" data-n="${esc(n)}">${art(n)}<span>${esc(n)}</span><span class="qmark" aria-hidden="true"></span></button>`).join('');
+  $('quizP').textContent='Make your guess. Your answer comes next.';
+  $('quiz').onclick=e=>{const b=e.target.closest('.qopt');if(!b||b.disabled)return;const all=[...$('quiz').children];all.forEach(x=>x.disabled=true);
+   const ok=b.dataset.n===topS;const right=all.find(x=>x.dataset.n===topS);
+   right.classList.add('right');right.querySelector('.qmark').textContent='✓';
+   if(ok){$('quizP').textContent=`Nailed it! ${topS} was your #1 with ${plural(topC,U)}.`;burst(qCard)}
+   else{b.classList.add('wrong','shake');b.querySelector('.qmark').textContent='✕';$('quizP').textContent=`So close! It was ${topS}, not ${b.dataset.n}.`}
+   all.forEach(x=>{if(x!==right&&x!==b)x.classList.add('dim')});
+   setTimeout(()=>{if(cards[cur]===qCard)go(cur+1)},2200)}}
+
+ /* race: running totals month by month, top five shown each month */
+ const mKeys=[];for(let k=first.getFullYear()*12+first.getMonth();k<=last.getFullYear()*12+last.getMonth();k++)mKeys.push(k);
+ const running={},frames=mKeys.map(k=>{O.filter(o=>o.y*12+o.m===k).forEach(o=>running[o.spot]=(running[o.spot]||0)+1);
+  return {k,rank:Object.entries(running).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).slice(0,5)}}).filter((f,i,a)=>f.rank.length&&(i===a.length-1||a[i+1].k!==f.k));
+ const leaders=frames.map(f=>f.rank[0][0]);const changes=leaders.filter((l,i)=>i===0||l!==leaders[i-1]);
+ const lastLead=leaders[leaders.length-1];let since=frames.length-1;while(since>0&&leaders[since-1]===lastLead)since--;
+ $('raceH').textContent=changes.length>1?`${lastLead} took the lead`:`${lastLead} led all the way`;
+ const earlier=[...new Set(changes.slice(0,-1))].filter(n=>n!==lastLead).slice(-3);
+ $('raceP').textContent=changes.length>1?`${andList(earlier)} ${earlier.length>1?'took turns in front':'led early'}, then ${lastLead} pulled ahead in ${MN[frames[since].k%12]} and never looked back.`:`From the very first month, nobody caught ${lastLead}.`;
+ RACE={frames,colors:new Map(spots.map(([n],i)=>[n,palette[i%palette.length]]))};
+ $('rbars').innerHTML='';$('rmonth').textContent='';
  $('top').innerHTML=top5.map(([s,c],i)=>`<div class="row"><span class="nm">${logoFor(s,'small')?`<i class="mini" style="--i:${i};background:${logoBg(s)}"><img src="${logoFor(s,'small')}" alt=""></i>`:''}<span>${i+1}. ${esc(s)}</span></span><span class="t"><span class="f" style="--i:${i};width:${c/top5[0][1]*100}%;background:${palette[i]}"></span></span><b style="--i:${i}">${c}</b></div>`).join('');
  const nextC=(spots.find(([,c])=>c<topC)||[])[1],nextG=nextC?spots.filter(([,c])=>c===nextC).map(([n])=>n):[];
  $('s4p').textContent=spots.length<2?`One spot, all year. That's loyalty.`:(topTied.length>1?`${andList(topTied.slice(0,4))}${topTied.length>4?' and more':''} tied for first with ${plural(topC,U)} each.`:nextG.length>1?`After ${topS}, ${andList(nextG.slice(0,3))}${nextG.length>3?' and others':''} came next, tied at ${plural(nextC,U)} each.`:`After ${topS}, ${nextG[0]} came next with ${plural(nextC,U)}.`)+(spots.length>5?` ${plural(spots.length-5,'more spot')} didn't make the top five.`:'');
@@ -577,7 +640,19 @@ all.forEach(buildFx);
 const set=i=>{cur=i;cards.forEach((c,j)=>{c.classList.toggle('cur',j===i);c.classList.toggle('on',j===i)});[...prog.children].forEach((b,j)=>b.classList.toggle('on',j<=i));
  document.body.classList.toggle('light',cards[i].matches('.c2,.c5,.c7'));
  const one=cards.length===1;$('count').textContent=one?'':`${i+1} of ${cards.length}`;prog.style.display=one?'none':'';document.querySelector('.nav').style.display=one?'none':'';
- $('prev').disabled=i===0;$('next').disabled=i===cards.length-1;splitWords(cards[i]);countUp(cards[i])};
+ $('prev').disabled=i===0;$('next').disabled=i===cards.length-1;splitWords(cards[i]);countUp(cards[i]);if(cards[i].id==='raceCard')playRace();else clearTimeout(raceT)};
+const raceRow=n=>{let r=[...$('rbars').children].find(x=>x.dataset.n===n);if(r)return r;
+ const l=logoFor(n,'small');r=document.createElement('div');r.className='rrow';r.dataset.n=n;r.style.opacity='0';
+ r.innerHTML=`<span class="nm">${l?`<i class="mini" style="background:${logoBg(n)}"><img src="${l}" alt=""></i>`:''}<span>${esc(n)}</span></span><span class="rt"><span class="rf" style="width:0;background:${RACE.colors.get(n)||'#F1B434'}"></span></span><b>0</b>`;
+ $('rbars').appendChild(r);return r};
+const raceFrame=f=>{const rowH=$('rbars').clientHeight/5,mx=f.rank[0][1];$('rmonth').textContent=`${MN[f.k%12]} ${Math.floor(f.k/12)}`;
+ const inTop=new Set(f.rank.map(([n])=>n));
+ f.rank.forEach(([n,c],i)=>{const r=raceRow(n);r.style.transform=`translateY(${i*rowH}px)`;r.style.opacity='1';r.querySelector('.rf').style.width=(c/mx*100)+'%';r.querySelector('b').textContent=c;r.querySelector('.nm span:last-child').textContent=`${i+1}. ${n}`});
+ [...$('rbars').children].forEach(r=>{if(!inTop.has(r.dataset.n)){r.style.opacity='0';r.style.transform=`translateY(${5*rowH}px)`}})};
+const playRace=()=>{clearTimeout(raceT);if(!RACE||!RACE.frames.length)return;$('rbars').innerHTML='';
+ if(still.matches){raceFrame(RACE.frames[RACE.frames.length-1]);return}
+ let i=0;const step=()=>{raceFrame(RACE.frames[i]);i++;if(i<RACE.frames.length)raceT=setTimeout(step,i===1?900:950)};raceT=setTimeout(step,500)};
+$('replay').addEventListener('click',playRace);
 let moving=false,queued=null;
 /* changing cards: the next card opens as a widening circle from where you tapped (or from the
    side you're heading toward) while the old card's words and picture melt away underneath and
@@ -610,7 +685,7 @@ deck.addEventListener('touchend',e=>{if(!t0)return;const t=e.changedTouches[0],d
 const isControl=el=>el.closest('input,button,label,a,select,textarea,.ticket,.btns');
 deck.addEventListener('click',e=>{if(isControl(e.target)||Date.now()-lastSwipe<400)return;if(getSelection&&String(getSelection()).length)return;tapAt=[e.clientX,e.clientY];go(cur+(e.clientX>=innerWidth/2?1:-1))});
 deck.addEventListener('mousemove',e=>{deck.style.cursor=isControl(e.target)?'':(e.clientX>=innerWidth/2?(cur<cards.length-1?'e-resize':''):(cur>0?'w-resize':''))});
-const setup=show=>{all.slice(1).forEach(c=>{c.hidden=!show;c.classList.remove('on','cur')});cards=show?all:[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');cur=-1;set(0)};
+const setup=show=>{all.slice(1).forEach(c=>{c.hidden=!show||!!c.dataset.skip;c.classList.remove('on','cur')});cards=show?all.filter(c=>!c.dataset.skip):[all[0]];prog.innerHTML=cards.map(()=>'<i></i>').join('');cur=-1;set(0)};
 $('prev').addEventListener('click',()=>go(cur-1));$('next').addEventListener('click',()=>go(cur+1));
 document.addEventListener('keydown',e=>{if(e.target.matches('input[type=text]'))return;if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){e.preventDefault();go(cur+1)}if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){e.preventDefault();go(cur-1)}});
 
