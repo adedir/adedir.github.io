@@ -13,7 +13,8 @@
    COLOUR full-bleed flat fields: tomato, mustard, basil, plum, ink, with pink and cream accents
    TYPE Archivo 900 for figures and titles, Archivo 400/600 for text
    LAYOUT one card fills the screen; laptop: words left, picture right; phone: words over picture */
-:root{color-scheme:dark;--tomato:#e8452c;--mustard:#f2b705;--basil:#1f7a4d;--plum:#3b1d4a;--ink:#161212;--pink:#ff9fb2;--paper:#fff4e0}
+/* WashU brand palette: Red #BA0C2F leads; Dark Red #971B2F, Green #215732, Dark Green #13322B, Coral #FF6D6A, Teal #007D8A, Gold #F1B434, Mint #B5E3D8, Warm Gray #D7D2CB */
+:root{color-scheme:dark;--tomato:#BA0C2F;--mustard:#F1B434;--basil:#215732;--plum:#007D8A;--ink:#141414;--pink:#FF6D6A;--paper:#F7F4F0;--dred:#971B2F;--dgreen:#13322B;--mint:#B5E3D8;--wgray:#D7D2CB}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--ink);color:#fff;font:16px/1.5 Archivo,system-ui,sans-serif;overflow:hidden}
@@ -49,25 +50,25 @@ p{margin:0;max-width:34em;font-size:clamp(16px,1.6vw,18px)}
 .pic{height:min(62vh,520px);display:flex;align-items:center;justify-content:center}
 .fig{position:relative;width:100%;height:100%}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%}
-.c1::before{background:linear-gradient(140deg,#ff6a3d,var(--tomato) 55%,#c62a4a)}
-.c1{--b1:#ffd166;--b2:#ff3d7f;--b3:#ffa94d}
-.c2::before{background:linear-gradient(140deg,#ffd84d,var(--mustard) 55%,#ff9f1c)}
-.c2{color:var(--ink);--b1:#ff6b3d;--b2:#fff1a8;--b3:#7fd1a8}
-.c3::before{background:linear-gradient(140deg,#2fa36b,var(--basil) 55%,#0f5a4a)}
-.c3{--b1:#b8f36b;--b2:#36c5f0;--b3:#ffd166}
-.c4::before{background:linear-gradient(140deg,#5b2a7a,var(--plum) 55%,#1f1240)}
-.c4{--b1:#ff5fa2;--b2:#7a5cff;--b3:#36c5f0}
-.c5::before{background:linear-gradient(140deg,#ffc2d1,var(--pink) 55%,#ff7aa2)}
-.c5{color:var(--ink);--b1:#ffd166;--b2:#c9a7ff;--b3:#ff5f5f}
-.c6::before{background:linear-gradient(140deg,#2a1838,var(--ink) 60%,#0d1b2a)}
-.c6{--b1:#ff5fa2;--b2:#36c5f0;--b3:#f2b705}
-.c7::before{background:linear-gradient(140deg,#fff8ea,var(--paper) 55%,#ffe0c2)}
-.c7{color:var(--ink);--b1:#ff9fb2;--b2:#f2b705;--b3:#7fd1a8}
+.c1::before{background:linear-gradient(140deg,#d0163b,var(--tomato) 50%,var(--dred))}
+.c1{--b1:#F1B434;--b2:#FF6D6A;--b3:#ffffff}
+.c2::before{background:linear-gradient(140deg,#f6c55a,var(--mustard) 55%,#e3a21f)}
+.c2{color:var(--ink);--b1:#BA0C2F;--b2:#ffffff;--b3:#971B2F}
+.c3::before{background:linear-gradient(140deg,#2b6b3f,var(--basil) 55%,var(--dgreen))}
+.c3{--b1:#B5E3D8;--b2:#F1B434;--b3:#ffffff}
+.c4::before{background:linear-gradient(140deg,#0a95a3,var(--plum) 55%,#005f69)}
+.c4{--b1:#B5E3D8;--b2:#F1B434;--b3:#ffffff}
+.c5::before{background:linear-gradient(140deg,#ff8a87,var(--pink) 55%,#f2524f)}
+.c5{color:var(--ink);--b1:#BA0C2F;--b2:#ffffff;--b3:#F1B434}
+.c6::before{background:linear-gradient(140deg,#1b4238,var(--dgreen) 60%,#0b211c)}
+.c6{--b1:#FF6D6A;--b2:#B5E3D8;--b3:#F1B434}
+.c7::before{background:linear-gradient(140deg,#ffffff,var(--paper) 50%,var(--wgray))}
+.c7{color:var(--ink);--b1:#BA0C2F;--b2:#215732;--b3:#F1B434}
 .w{display:inline-block;transform-origin:50% 100%}
 h1,h2,.big{perspective:700px}
 .ticket{background:var(--paper);color:var(--ink);width:min(100%,440px);border-radius:16px;padding:26px;display:flex;flex-direction:column;gap:16px;box-shadow:0 18px 0 rgba(0,0,0,.2)}
 .drop{border:3px dashed rgba(0,0,0,.35);border-radius:12px;padding:26px 16px;text-align:center;cursor:pointer;display:flex;flex-direction:column;gap:6px;align-items:center}
-.drop.over{border-color:var(--tomato);background:rgba(232,69,44,.08)}
+.drop.over{border-color:var(--tomato);background:rgba(186,12,47,.07)}
 .drop:focus-within{outline:3px solid var(--tomato);outline-offset:2px}
 .drop strong{font-weight:900;font-size:22px}
 .drop span{font-size:14px;opacity:.75}
@@ -82,11 +83,11 @@ h1,h2,.big{perspective:700px}
 .btn{min-height:46px;padding:0 18px;border-radius:23px;border:0;font:800 16px Archivo,sans-serif;cursor:pointer;background:var(--ink);color:#fff}
 .btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .btn:disabled{opacity:.5;cursor:wait}
-.btn.go{position:relative;overflow:hidden;width:100%;min-height:60px;border-radius:30px;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;background:linear-gradient(100deg,#e8452c,#ff3d7f,#7a5cff,#f2b705,#e8452c);background-size:300% 100%;box-shadow:0 8px 0 #8f1d2b,0 18px 30px rgba(232,69,44,.35);transition:transform .15s,box-shadow .15s}
+.btn.go{position:relative;overflow:hidden;width:100%;min-height:60px;border-radius:30px;font-size:20px;font-weight:900;display:flex;align-items:center;justify-content:center;gap:10px;color:#fff;background:linear-gradient(100deg,#BA0C2F,#d8264a,#971B2F,#d8264a,#BA0C2F);background-size:300% 100%;box-shadow:0 8px 0 #6b0f20,0 18px 30px rgba(186,12,47,.35);transition:transform .15s,box-shadow .15s}
 .btn.go svg{width:24px;height:24px;flex:none}
 .btn.go::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%)}
-.btn.go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 0 #8f1d2b,0 22px 36px rgba(232,69,44,.4)}
-.btn.go:active:not(:disabled){transform:translateY(5px);box-shadow:0 3px 0 #8f1d2b,0 8px 16px rgba(232,69,44,.3)}
+.btn.go:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 10px 0 #6b0f20,0 22px 36px rgba(186,12,47,.4)}
+.btn.go:active:not(:disabled){transform:translateY(5px);box-shadow:0 3px 0 #6b0f20,0 8px 16px rgba(186,12,47,.3)}
 .btn.go:disabled{background:#d9d2c7;color:#7a7268;box-shadow:0 6px 0 #bdb4a6;cursor:not-allowed;opacity:1}
 .btn.go:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
 .files{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px}
@@ -315,14 +316,14 @@ h1,h2,.big{perspective:700px}
 const SAMPLE=`Date,Description,Amount,Balance\n2026-11-25 20:06:00,Subway_Mallinckrodt Center_Online_GrubHub,-8.99,\n2026-11-19 08:09:00,Subway_Mallinckrodt Center_Online_GrubHub,-15.29,\n2026-11-17 12:29:00,Subway_Mallinckrodt Center_Online_GrubHub,-15.29,\n2026-11-16 12:50:00,BD Servery_Bear's Den_Online_GrubHub,-11.49,\n2026-11-12 12:51:00,BD Servery_Bear's Den_Online_GrubHub,-9.99,\n2026-11-10 11:21:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-14.50,\n2026-11-09 12:23:00,Parkside_Schnuck Pavilion_Online_Beast BBQ,-10.99,\n2026-11-06 11:30:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-10-30 17:21:00,Whispers Cafe_Olin Library_Online_GrubHub,-7.99,\n2026-10-21 11:30:00,Cafe Bergson_DUC_Online_GrubHub,-6.29,\n2026-10-15 12:09:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-10-10 11:28:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-14.50,\n2026-10-09 13:40:00,Ibby's Express_DUC_Online_Grubhub,-13.99,\n2026-10-08 20:51:00,BD Servery_Bear's Den_Online_GrubHub,-11.49,\n2026-10-05 17:23:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-10-02 12:30:00,DUC Dining_Qdoba,-10.85,\n2026-10-02 11:00:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-16.25,\n2026-09-30 12:43:00,Ibby's Express_DUC_Online_Grubhub,-13.99,\n2026-09-28 11:56:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-09-25 11:25:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-16.25,\n2026-09-22 20:22:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-09-21 20:36:00,Cafe Bergson_DUC_Online_GrubHub,-7.08,\n2026-09-18 13:04:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-09-17 12:21:00,Whispers Cafe_Olin Library_Online_GrubHub,-7.99,\n2026-09-15 11:59:00,Cafe Bergson_DUC_Online_GrubHub,-7.08,\n2026-09-12 19:05:00,Grubhub_Off Campus_Online,-18.40,\n2026-09-10 11:05:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-15.25,\n2026-09-07 11:31:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-16.25,\n2026-09-02 18:19:00,Whispers Cafe_Olin Library_Online_GrubHub,-7.99,\n2026-08-31 08:14:00,Whispers Cafe_Olin Library_Online_GrubHub,-3.25,\n2026-08-28 18:07:00,Ibby's Express_DUC_Online_Grubhub,-12.99,\n2026-08-27 12:04:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-14.50,\n2026-08-24 20:03:00,Parkside Cafe_Schnuck Pavilion_Online_Collins Farms,-13.95,\n2026-08-20 09:00:00,A11b22c33d44e55,400.00,`;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const money=n=>'$'+n.toFixed(2);
+const money=n=>'$'+n.toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
 const fmtD=dt=>dt.toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const fmtT=t=>{let[h,m]=t.split(':').map(Number);const ap=h<12?'am':'pm';h=h%12||12;return h+':'+String(m).padStart(2,'0')+' '+ap};
 const hourLbl=h=>h===12?'noon':h===0?'midnight':(h%12||12)+(h<12?' am':' pm');
 const plural=(n,w)=>n+' '+w+(n===1?'':'s');
 const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
-const palette=['#ffd166','#fff4e0','#ff9fb2','#7fd1a8','#9ad0ff','#c9a7ff','#ffffff'];
+const palette=['#F1B434','#ffffff','#FF6D6A','#B5E3D8','#D7D2CB','#D9D9D9','#ffffff'];
 
 /* CSV parsing */
 function parseCSV(text){const rows=[];let row=[],f='',q=false;
@@ -457,7 +458,7 @@ function render(O,name,refunds){
  const ob1=new ResizeObserver(drawBowls);ob1.observe(bowls);observers.push(ob1);
 
  const amts=tally(O,o=>o.amt.toFixed(2));
- $('s2n').textContent=money(total);$('s2n').dataset.count=total;$('s2n').dataset.fmt='money';
+ $('s2n').textContent=money(total);$('s2n').style.fontSize=money(total).length>7?'clamp(44px,8vw,118px)':'';$('s2n').dataset.count=total;$('s2n').dataset.fmt='money';
  const tiedAmt=amts.filter(a=>a[1]===amts[0][1]);
  $('s2p').textContent=`That's about ${money(total/N)} a ${U}. `+(amts[0][1]===1?`Every total was different.`:tiedAmt.length===1?`Your most common total was $${amts[0][0]}, ${plural(amts[0][1],'time')}.`:tiedAmt.length<=3?`Your most common totals were ${andList(tiedAmt.map(a=>'$'+a[0]))}, ${amts[0][1]} times each.`:`${tiedAmt.length} different totals tied as your most common, ${amts[0][1]} times each.`);
  const shown=spots.slice(0,7),rest=spots.slice(7);
@@ -472,7 +473,7 @@ function render(O,name,refunds){
  const ring=$('ring');
  const topLogo=logoFor(topS),stk=$('topLogo');stk.hidden=!topLogo;stk.style.background=logoBg(topS);if(topLogo){stk.querySelector('img').src=topLogo;stk.querySelector('img').alt=topS+' logo'}
  const drawRing=()=>{const W=ring.clientWidth,H=ring.clientHeight;if(!W||!H)return;const lg=!!topLogo,R=Math.min(W,lg?H-56:H)*.42*(lg?1.08:1),cx=W/2,cy=lg?R+H*.04:H/2,sw=R*.32,C=2*Math.PI*(R-sw/2),f=topC/N;
-  const arcs=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" class="arc" style="--len:${C*f}" stroke="#ffd166" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/>`;
+  const arcs=`<circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" stroke="rgba(255,255,255,.2)" stroke-width="${sw}"/><circle cx="${cx}" cy="${cy}" r="${R-sw/2}" fill="none" class="arc" style="--len:${C*f}" stroke="#F1B434" stroke-width="${sw}" stroke-linecap="round" stroke-dasharray="${C*f} ${C}" transform="rotate(-90 ${cx} ${cy})"/>`;
   if(lg){const d=(R-sw)*2*.94;Object.assign(stk.style,{width:d+'px',height:d+'px',left:(cx-d/2)+'px',top:(cy-d/2)+'px'});
    ring.innerHTML=arcs+`<text x="${cx}" y="${cy+R+40}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="900" font-size="26">${topC} of ${plural(N,U)}</text>`}
   else ring.innerHTML=arcs+`<text x="${cx}" y="${cy+R*.12}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="900" font-size="${R*.42}">${topC}/${N}</text><text x="${cx}" y="${cy+R*.36}" text-anchor="middle" fill="#fff" font-family="Archivo, system-ui, sans-serif" font-weight="600" font-size="${Math.max(14,R*.11)}">${U}s</text>`};
@@ -551,9 +552,9 @@ const SHAPES=[
  c=>`<svg viewBox="0 0 40 40"><path d="M20 4 L36 34 L4 34Z" fill="${c}"/></svg>`,
  c=>`<svg viewBox="0 0 40 40"><rect x="15" y="2" width="10" height="36" rx="5" fill="${c}"/><rect x="2" y="15" width="36" height="10" rx="5" fill="${c}"/></svg>`,
  c=>`<svg viewBox="0 0 40 40"><rect x="4" y="12" width="32" height="16" rx="8" fill="${c}"/></svg>`];
-const MAIN={c1:'#e8452c',c2:'#f2b705',c3:'#1f7a4d',c4:'#3b1d4a',c5:'#ff9fb2',c6:'#161212',c7:'#fff4e0'};
+const MAIN={c1:'#BA0C2F',c2:'#F1B434',c3:'#215732',c4:'#007D8A',c5:'#FF6D6A',c6:'#13322B',c7:'#F7F4F0'};
 const palette4=c=>{const cs=getComputedStyle(c),light=c.matches('.c2,.c5,.c7');return [cs.getPropertyValue('--b1').trim(),cs.getPropertyValue('--b2').trim(),cs.getPropertyValue('--b3').trim(),light?'#161212':'#ffffff']};
-const mainOf=c=>MAIN[Object.keys(MAIN).find(k=>c.classList.contains(k))]||'#e8452c';
+const mainOf=c=>MAIN[Object.keys(MAIN).find(k=>c.classList.contains(k))]||'#BA0C2F';
 const buildFx=c=>{const f=document.createElement('div');f.className='fx';f.setAttribute('aria-hidden','true');
  const cols=palette4(c),small=matchMedia('(max-width:600px)').matches,spins=['spinz','flipy','flipx','tumble'];
  /* flowing silk ribbons: a long wave scrolled sideways, seamless because it repeats */
@@ -656,8 +657,8 @@ async function cardImage(){
  const imgs={};await Promise.all(SUM.top5.map(async([n])=>{const l=logoFor(n,'small');if(l)imgs[n]=await loadImg(l)}));
  try{await Promise.all(['900 120px Archivo','800 40px Archivo','600 30px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1080,H=1920,c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');const S=SUM;
- const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#ff6a3d');g.addColorStop(.5,'#e8452c');g.addColorStop(1,'#7a1f5c');x.fillStyle=g;x.fillRect(0,0,W,H);
- [[980,160,330,'#ffd166',.5],[140,1650,300,'#ff3d7f',.45],[900,1380,200,'#ffa94d',.4],[90,520,140,'#9ad0ff',.3]].forEach(([cx,cy,r,col,a])=>{x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()});x.globalAlpha=1;
+ const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#d0163b');g.addColorStop(.5,'#BA0C2F');g.addColorStop(1,'#971B2F');x.fillStyle=g;x.fillRect(0,0,W,H);
+ [[980,160,330,'#971B2F',.55],[140,1650,300,'#971B2F',.5],[900,1380,200,'#F1B434',.22],[90,520,140,'#FF6D6A',.25]].forEach(([cx,cy,r,col,a])=>{x.globalAlpha=a;x.fillStyle=col;x.beginPath();x.arc(cx,cy,r,0,7);x.fill()});x.globalAlpha=1;
  const F=(w,sz)=>`${w} ${sz}px Archivo, system-ui, sans-serif`;
  const fit=(t,w,sz,max)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>20){sz-=2;x.font=F(w,sz)}return sz};
  const pad=90;x.fillStyle='#fff';x.textBaseline='alphabetic';
@@ -673,7 +674,7 @@ async function cardImage(){
   x.fillStyle='#fff';x.globalAlpha=.85;x.font=F(600,32);x.fillText(k,tx+34,ty+60);x.globalAlpha=1;fit(v,900,62,tw-68);x.fillText(v,tx+34,ty+132)});
  /* top spots with bars */
  let y=1300;x.font=F(800,44);x.fillStyle='#fff';x.fillText('Top spots',pad,y);y+=40;
- const cols=['#ffc233','#ff9f6b','#ff8fab','#5fd19b','#7cc4ff'],mx=S.top5[0][1];
+ const cols=['#F1B434','#FF6D6A','#B5E3D8','#ffffff','#D7D2CB'],mx=S.top5[0][1];
  S.top5.forEach(([n,cnt],i)=>{const ry=y+i*82;x.fillStyle='rgba(255,255,255,.72)';x.beginPath();x.roundRect(pad,ry,W-pad*2,64,16);x.fill();
   const bw=Math.max(64,(W-pad*2)*cnt/mx);x.fillStyle=cols[i];x.beginPath();x.roundRect(pad,ry,bw,64,16);x.fill();
   let lx=pad+24;const im=imgs[n];
