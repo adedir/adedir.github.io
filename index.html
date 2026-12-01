@@ -696,10 +696,21 @@ const THEMES=[
  {bg:'#161212',ink:'#ffffff',acc:'#FF6D6A',pat:'stripes'},
  {bg:'#F7F4F0',ink:'#161212',acc:'#BA0C2F',pat:'rings'},
  {bg:'#161212',ink:'#ffffff',acc:'#B5E3D8',pat:'dots'}];
+/* the logo's main color: the most common strongly colored shade, ignoring white, near-black and see-through pixels */
+const logoColor=im=>{try{const z=72,cv=document.createElement('canvas');cv.width=cv.height=z;const g=cv.getContext('2d');const k=Math.min(z/im.width,z/im.height);g.drawImage(im,0,0,im.width*k,im.height*k);
+ const d=g.getImageData(0,0,z,z).data,b=new Map;let fb=null,fbn=0;const dark=new Map;
+ for(let i=0;i<d.length;i+=4){if(d[i+3]<160)continue;const r=d[i],gg=d[i+1],bb=d[i+2],mx=Math.max(r,gg,bb),mn=Math.min(r,gg,bb);if(mn>225)continue;
+  const key=(r>>4)+','+(gg>>4)+','+(bb>>4),sat=mx?(mx-mn)/mx:0;if(sat>.28&&mx>60){const e=b.get(key)||[0,0,0,0];e[0]+=r;e[1]+=gg;e[2]+=bb;e[3]++;b.set(key,e)}else{const e=dark.get(key)||[0,0,0,0];e[0]+=r;e[1]+=gg;e[2]+=bb;e[3]++;dark.set(key,e)}}
+ const pick=m=>{let best=null;m.forEach(e=>{if(!best||e[3]>best[3])best=e});return best};
+ let e=pick(b);const tot=[...b.values()].reduce((a,v)=>a+v[3],0);if(!e||tot<20)e=pick(dark);if(!e)return null;
+ return [e[0]/e[3],e[1]/e[3],e[2]/e[3]].map(Math.round)}catch(err){return null}};
+const rgb=a=>`rgb(${a.map(Math.round).join(',')})`,mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 async function shareCanvas(){
- const S=SUM,th=THEMES[[...(S.name||'Forest')+S.topS].reduce((a,ch)=>a+ch.charCodeAt(0),0)%THEMES.length];
+ const S=SUM,th={...THEMES[[...(S.name||'Forest')+S.topS].reduce((a,ch)=>a+ch.charCodeAt(0),0)%THEMES.length]};
  const top=S.topS,logo=logoFor(top,'big');
- const [lg,food]=await Promise.all([logo?loadImg(logo):null,svgImg(FOOD_ART[foodFor(top)](th.acc==='#161212'?'#F1B434':th.acc))]);
+ const [lg,food]=await Promise.all([logo?loadImg(logo):null,logo?null:svgImg(FOOD_ART[foodFor(top)](th.acc==='#161212'?'#F1B434':th.acc))]);
+ const lc=lg?logoColor(lg):null;let sqA=null,sqB=null;
+ if(lc){th.acc=rgb(lc);const bgc=logoBg(top);if(bgc!=='#fff'){sqA=sqB=bgc}else{sqA=rgb(mix(lc,[255,255,255],.86));sqB=rgb(mix(lc,[255,255,255],.7))}}
  try{await Promise.all(['900 120px Archivo','800 40px Archivo','600 30px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1080,H=1920,Q=2,c=document.createElement('canvas');c.width=W*Q;c.height=H*Q;const x=c.getContext('2d');x.scale(Q,Q);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  const F=(w,sz)=>`${w} ${sz}px Archivo, system-ui, sans-serif`;
@@ -719,16 +730,17 @@ async function shareCanvas(){
  /* the year, running up the left side */
  const yr=S.yrTxt.replace(' to ','–');x.save();x.translate(196,880);x.rotate(-Math.PI/2);
  const ysz=fitSz(yr,900,220,780,90);x.font=F(900,ysz);x.lineJoin='round';x.lineWidth=16;x.strokeStyle=th.bg;x.strokeText(yr,0,0);x.fillStyle=th.acc;x.fillText(yr,0,0);x.lineWidth=4;x.strokeStyle=th.ink;x.strokeText(yr,0,0);x.restore();
- /* the picture: your top spot's food, with its logo as a sticker */
+ /* the picture: your top spot's logo, big, on a tint of its own color */
  const ix=220,iy=90,iz=790;x.fillStyle=th.bg;x.fillRect(ix-14,iy-14,iz+28,iz+28);
- const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,th.acc);ig.addColorStop(1,th.acc==='#F1B434'?'#e39a12':th.acc==='#FF6D6A'?'#e24c4a':th.acc==='#BA0C2F'?'#971B2F':'#7fc9b7');x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
- x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();
- x.fillStyle='rgba(255,255,255,.16)';[[ix+iz*.18,iy+iz*.2,90],[ix+iz*.85,iy+iz*.15,60],[ix+iz*.12,iy+iz*.85,70]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});
- if(food){x.globalAlpha=.97;x.drawImage(food,ix+iz*.06,iy+iz*.02,iz*.88,iz*.88);x.globalAlpha=1}
- x.restore();
- if(lg){const r=150,cx=ix+iz-r*.75,cy=iy+iz-r*.7;x.fillStyle='rgba(0,0,0,.2)';x.beginPath();x.arc(cx,cy+12,r,0,7);x.fill();x.fillStyle=logoBg(top);x.beginPath();x.arc(cx,cy,r,0,7);x.fill();x.lineWidth=10;x.strokeStyle=th.bg;x.stroke();
-  const z=r*1.45,k=Math.min(z/lg.width,z/lg.height);x.drawImage(lg,cx-lg.width*k/2,cy-lg.height*k/2,lg.width*k,lg.height*k)}
- else{x.font=F(900,60);x.fillStyle='#fff';x.fillText(clip(top,900,60,iz-60),ix+30,iy+iz-40)}
+ if(lg&&lc){const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,sqA);ig.addColorStop(1,sqB);x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
+  x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();x.fillStyle=th.acc;x.globalAlpha=.12;
+  [[ix+iz*.1,iy+iz*.12,120],[ix+iz*.92,iy+iz*.2,80],[ix+iz*.85,iy+iz*.9,140],[ix+iz*.15,iy+iz*.88,60]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.globalAlpha=1;
+  const k=Math.min(iz*.84/lg.width,iz*.74/lg.height),w=lg.width*k,h=lg.height*k;x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=30;x.shadowOffsetY=14;
+  x.drawImage(lg,ix+(iz-w)/2,iy+(iz-h)/2,w,h);x.restore()}
+ else{const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,th.acc);ig.addColorStop(1,th.acc==='#F1B434'?'#e39a12':th.acc==='#FF6D6A'?'#e24c4a':th.acc==='#BA0C2F'?'#971B2F':'#7fc9b7');x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
+  x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();
+  if(food)x.drawImage(food,ix+iz*.06,iy+iz*.02,iz*.88,iz*.88);x.restore();
+  x.font=F(900,60);x.fillStyle='#fff';x.fillText(clip(top,900,60,iz-60),ix+30,iy+iz-40)}
  /* lists */
  const L=80,R=570,cw=440;let y=1110;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
  S.top5.forEach(([n],i)=>{x.font=F(800,42);x.fillText(`${i+1}`,L,y+68+i*62);x.fillText(clip(n,800,42,cw-50),L+46,y+68+i*62)});
