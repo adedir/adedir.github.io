@@ -721,7 +721,7 @@ async function shareCanvas(){
  const clip=(t,w,sz,max)=>{x.font=F(w,sz);if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…'};
  const fitSz=(t,w,sz,max,min=24)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>min){sz-=2;x.font=F(w,sz)}return sz};
  x.fillStyle=th.bg;x.fillRect(0,0,W,H);
- const L=80,R=570,cw=440,darkBg=th.bg==='#161212';
+ const L=80,R=W/2+40,cw=W/2-L-40,darkBg=th.bg==='#161212';
  let bc=(th.acc.match(/\d+(\.\d+)?/g)||[]).map(Number);if(bc.length<3){const h=th.acc.replace('#','');bc=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
  const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;for(let t=0;t<8&&(darkBg?lum(bc)<.5:lum(bc)>.75);t++)bc=mix(bc,darkBg?[255,255,255]:[0,0,0],.2);
  const hi=rgb(bc);
@@ -732,12 +732,12 @@ async function shareCanvas(){
  x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,36);x.fillText(`spent on ${plural(S.N,S.U)} in ${S.yrTxt}`,L,ty+250);x.globalAlpha=1;
  /* middle: top spots with bars on the left, two facts on the right */
  let y=560;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
- const bmx=S.top5[0][1],bw=R-L-24;x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
+ const bmx=S.top5[0][1],bw=W/2-L+14;x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
  S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62;x.save();x.globalAlpha=.45;x.fillStyle=hi;x.beginPath();x.roundRect(L-14,by-44,Math.max(60,bw*cnt/bmx),56,12);x.fill();x.restore();
   x.fillStyle=th.ink;x.font=F(800,42);x.textAlign='right';x.fillText(String(cnt),L+numW,by);x.textAlign='left';x.fillText(clip(n,800,42,cw-numW-20),L+numW+18,by)});
  const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
- facts.forEach(([k,v,sub],i)=>{const sy=y+i*200;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,R,sy);x.globalAlpha=1;
-  fitSz(v,900,64,cw,36);x.fillText(v,R,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),R,sy+116);x.globalAlpha=1});
+ facts.forEach(([k,v,sub],i)=>{const sy=y+i*200;x.textAlign='right';const RX=W-L;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
+  fitSz(v,900,64,cw,36);x.fillText(v,RX,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),RX,sy+116);x.globalAlpha=1;x.textAlign='left'});
  /* bottom: a patterned frame around your most-visited spot's logo */
  const PT=980,PB=1920;x.save();x.beginPath();x.rect(0,PT,W,PB-PT);x.clip();
  const A=th.ink,B=th.bg,PH=PB-PT;x.translate(0,PT);x.fillStyle=A;
