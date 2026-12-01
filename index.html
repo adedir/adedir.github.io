@@ -743,8 +743,8 @@ async function shareCanvas(){
   else{x.fillStyle=darkBg?'#161212':'#fff';x.font=F(900,26);x.textAlign='center';x.fillText(n[0].toUpperCase(),cx,cy+9);x.textAlign='left'}
   x.fillStyle=th.ink;x.font=F(800,42);x.fillText(clip(n,800,42,BX-16-numW-24-(L+54)),L+54,by);x.textAlign='right';x.fillText(String(cnt),BX-16,by);x.textAlign='left'});
  const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
- facts.forEach(([k,v,sub],i)=>{const sy=y+i*250;x.textAlign='right';const RX=W-L;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
-  fitSz(v,900,64,cw,36);x.fillText(v,RX,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),RX,sy+116);x.globalAlpha=1;x.textAlign='left'});
+ facts.forEach(([k,v,sub],i)=>{const sy=y+i*250;const RX=700,fw=W-L-RX;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
+  fitSz(v,900,64,fw,36);x.fillText(v,RX,sy+72);x.globalAlpha=.8;fitSz(sub,600,30,W-48-RX,22);x.fillText(sub,RX,sy+116);x.globalAlpha=1});
  /* bottom: a patterned frame around your most-visited spot's logo */
  /* drawn on its own canvas the size of the band, so no pattern can spill onto the text above
     (Safari on iPad didn't respect the clip for the large ring pattern) */
