@@ -427,7 +427,7 @@ function extract(files,opt){
  return {orders:charges.map(t=>{const [spot,loc,bld]=describe(t.desc);const dt=t.dt;return {dt,d:dkey(dt),t:pad(dt.getHours())+':'+pad(dt.getMinutes()),spot,loc,bld,gh:/_online_/i.test(t.desc),amt:-t.amt,h:dt.getHours(),wd:dt.getDay(),m:dt.getMonth(),y:dt.getFullYear()}}),refunds,total:tx.length,dupes};
 }
 /* friendlier names for places that show up under a different name on the statement */
-const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe'],[/^Bytes(\s+Caf[eé])?$/i,'The Fattened Caf'],[/^Neapolit[a-z]*n$/i,'Crushed Red'],[/^Ibby'?s$/i,"Ibby's Express"],[/^La\s*Joy'?s?(\s+Coffee(\s+Caf[eé])?)?$/i,"LaJoy's"],[/^Coffee\s*stamp$/i,'Coffee Stamp'],[/^(BD\s+)?Paws\s*(&|and)\s*Go$/i,'Paws & Go']];
+const RENAME=[[/^BD\s+Servery$/i,'BD'],[/^Whispers\s+Cafe$/i,'Corner 17'],[/^Beast\s+BBQ$/i,'Beast Craft BBQ'],[/^Cherry\s+Tree$/i,'Cherry Tree Cafe'],[/^Bytes(\s+Caf[eé])?$/i,'The Fattened Caf'],[/^Neapolit[a-z]*n$/i,'Crushed Red'],[/^Kaldi'?s(\s+Coffee)?(\s+Roasting(\s+Co\.?)?)?$/i,"Kaldi's Coffee"],[/^Bauer\s*Brew$/i,"Kaldi's Coffee"],[/^La\s*Joy'?s?(\s+Coffee(\s+Caf[eé])?)?$/i,"LaJoy's"],[/^Coffee\s*stamp$/i,'Coffee Stamp'],[/^(BD\s+)?Paws\s*(&|and)\s*Go$/i,'Paws & Go']];
 const cleanName=n=>RENAME.reduce((x,[re,to])=>x.replace(re,to),n.replace(/^zz/i,'').replace(/\s+Mashgin$/i,'').trim());
 const isFloor=x=>/^(\d+(st|nd|rd|th)?\s*floor|ground\s*floor|basement|lower\s*level|level\s*\w+|\d+)$/i.test(x);
 function describe(desc){
@@ -461,7 +461,8 @@ const LOGOS={
  lajoys:{big:'logos/lajoys.png',small:'logos/lajoys-icon.png'},
  stanleys:{big:'logos/stanleys.png',small:'logos/stanleys-icon.png'},
  bd:'logos/bd.png',
- cafebergson:'logos/cafe-bergson.png'
+ cafebergson:'logos/cafe-bergson.png',
+ kaldis:'logos/kaldis.png'
 };
 const logoKey=n=>{const k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');return Object.keys(LOGOS).find(x=>k.startsWith(x))};
 const logoFor=(n,size='big')=>{const l=LOGOS[logoKey(n)];return !l?'':typeof l==='string'?l:(l[size]||l.big||'')};
@@ -488,10 +489,10 @@ const FOOD_ART={
  filipino:()=>`<ellipse cx="50" cy="70" rx="45" ry="15" fill="#fff"/><ellipse cx="50" cy="68" rx="35" ry="10" fill="#eef0f2"/><ellipse cx="32" cy="62" rx="16" ry="10" fill="#fffaf0"/><path d="M24 60 h3 M30 56 h3 M36 61 h3" stroke="#e5dcc8" stroke-width="2" stroke-linecap="round"/><line x1="40" y1="70" x2="96" y2="30" stroke="#d2b48c" stroke-width="3" stroke-linecap="round"/><line x1="46" y1="76" x2="98" y2="44" stroke="#d2b48c" stroke-width="3" stroke-linecap="round"/><g fill="#8e2b14"><rect x="48" y="56" width="11" height="11" rx="3" transform="rotate(-35 53 61)"/><rect x="60" y="48" width="11" height="11" rx="3" transform="rotate(-35 65 53)"/><rect x="72" y="40" width="11" height="11" rx="3" transform="rotate(-35 77 45)"/><rect x="54" y="62" width="11" height="11" rx="3" transform="rotate(-32 59 67)"/><rect x="66" y="55" width="11" height="11" rx="3" transform="rotate(-32 71 60)"/><rect x="78" y="48" width="11" height="11" rx="3" transform="rotate(-32 83 53)"/></g><path d="M50 58 l6 -4 M62 50 l6 -4 M74 42 l6 -4" stroke="rgba(255,190,120,.6)" stroke-width="2" stroke-linecap="round"/>`,
  sushi:()=>`<rect x="8" y="66" width="84" height="14" rx="4" fill="#5a3a22"/><rect x="12" y="62" width="76" height="6" rx="3" fill="#7a5233"/><g transform="translate(26 48)"><rect x="-15" y="-8" width="30" height="20" rx="4" fill="#1f2a24"/><ellipse cx="0" cy="-8" rx="15" ry="7" fill="#fffaf0"/><ellipse cx="0" cy="-8" rx="6" ry="3.5" fill="#ff7a59"/><circle cx="-3" cy="-9" r="1.6" fill="#5cbf55"/></g><g transform="translate(54 48)"><rect x="-15" y="-8" width="30" height="20" rx="4" fill="#1f2a24"/><ellipse cx="0" cy="-8" rx="15" ry="7" fill="#fffaf0"/><ellipse cx="0" cy="-8" rx="6" ry="3.5" fill="#f6c453"/><circle cx="2" cy="-7" r="1.6" fill="#e8452c"/></g><g transform="translate(78 50)"><ellipse cx="0" cy="2" rx="13" ry="7" fill="#fffaf0"/><path d="M-14 -2 Q0 -14 14 -2 Q0 2 -14 -2Z" fill="#ff7a59"/><path d="M-8 -6 l4 4 M-1 -8 l4 4 M6 -7 l3 4" stroke="#ffd0c2" stroke-width="1.6" stroke-linecap="round"/></g>`
 };
-const FOODS={village:'plate',stanleys:'sushi',collinsfarms:['panini','salad'],ibbys:'grilledcheese',pawsgo:'premade',thefattenedcaf:'filipino',subway:'sandwich',corner17:'noodles',qdoba:'burrito',crushedred:'pizza',beastcraftbbq:'ribs',cafebergson:'smoothie',coffeestamp:'coffee',lajoys:'coffee',farmersfridge:'saladjar','1853grill':'burger',bd:'plate',cherrytree:'pastry'};
+const FOODS={kaldis:'coffee',village:'plate',stanleys:'sushi',collinsfarms:['panini','salad'],ibbys:'grilledcheese',pawsgo:'premade',thefattenedcaf:'filipino',subway:'sandwich',corner17:'noodles',qdoba:'burrito',crushedred:'pizza',beastcraftbbq:'ribs',cafebergson:'smoothie',coffeestamp:'coffee',lajoys:'coffee',farmersfridge:'saladjar','1853grill':'burger',bd:'plate',cherrytree:'pastry'};
 const foodFor=(n,i=0)=>{const k=String(n).toLowerCase().replace(/[^a-z0-9]/g,'');const hit=Object.keys(FOODS).find(x=>k===x||(x.length>2&&k.startsWith(x)));const f=hit?FOODS[hit]:'bowl';return Array.isArray(f)?f[i%f.length]:f};
 /* rendering */
-let SUM=null;
+let SUM=null,SHARE_BLOB=null;
 const tally=(O,f,v=()=>1)=>{const m=new Map;O.forEach(o=>m.set(f(o),(m.get(f(o))||0)+v(o)));return [...m].sort((a,b)=>b[1]-a[1])};
 let observers=[];
 function render(O,name,refunds){
@@ -597,7 +598,7 @@ function render(O,name,refunds){
  $('s9p').textContent=`You went back to ${topTied.length>1&&topTied.length<=3?andList(topTied)+' '+plural(topC,'time')+' each':topS+' '+plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  const dayTxt=topDays.length>1?topDays.map(w=>WD[w]).join(' & '):WDL[topW],hourTxt=pks.length>1?pks.map(hourLbl).join(' & '):hourLbl(pk),monTxt=topMs.length>1?topMs.map(m=>m.slice(0,3)).join(' & '):MN[pm];
  SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,streakTxt:best>1?`${fmtD(toDate(ds[ei-best+1]))} to ${fmtD(toDate(bestEnd))}`:'',big:{amt:big.amt,spot:big.spot,date:fmtD(big.dt)},nSpots:spots.length};
- $('sum').innerHTML='';const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;c.toBlob(b=>{if(SUM!==mySum||!b)return;im.src=URL.createObjectURL(b);$('sum').replaceChildren(im)},'image/png')}).catch(()=>{});
+ $('sum').innerHTML='';SHARE_BLOB=null;const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;c.toBlob(b=>{if(SUM!==mySum||!b)return;SHARE_BLOB=b;im.src=URL.createObjectURL(b);$('sum').replaceChildren(im)},'image/png')}).catch(()=>{});
 }
 
 /* deck */
@@ -770,7 +771,7 @@ async function shareCanvas(){
  const m=money(S.total);fitSz(m,900,190,W-L*2,80);x.fillStyle=hi;x.fillText(m,L,ty+190);
  x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,36);x.fillText(`spent on ${plural(S.N,S.U)}`,L,ty+250);x.globalAlpha=1;
  /* middle: top spots with bars on the left, two facts on the right */
- let y=690;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
+ let y=600;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
  const BX=640,bmx=S.top5[0][1],bw=BX-(L-14);x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
  S.top5.forEach(([n,cnt],i)=>{const by=y+80+i*88,cy=by-17;x.save();x.globalAlpha=darkBg?.65:.5;x.fillStyle=barCols[i];x.beginPath();x.roundRect(L-14,by-50,Math.max(80,bw*cnt/bmx),66,14);x.fill();x.restore();
   /* the spot's logo in a little circle */
@@ -784,7 +785,7 @@ async function shareCanvas(){
  /* bottom: a patterned frame around your most-visited spot's logo */
  /* drawn on its own canvas the size of the band, so no pattern can spill onto the text above
     (Safari on iPad didn't respect the clip for the large ring pattern) */
- const PT=1280,PB=1920,PH=PB-PT,pc=document.createElement('canvas');pc.width=W*Q;pc.height=PH*Q;
+ const PT=1150,PB=1920,PH=PB-PT,pc=document.createElement('canvas');pc.width=W*Q;pc.height=PH*Q;
  {const x=pc.getContext('2d');x.scale(Q,Q);const A=th.ink,B=th.bg,TAU=Math.PI*2;x.fillStyle=B;x.fillRect(0,0,W,PH);x.fillStyle=A;
  if(th.pat==='checker'){const q=64;for(let yy=0;yy<PH;yy+=q)for(let xx=0;xx<W;xx+=q)if(((xx+yy)/q)%2===0)x.fillRect(xx,yy,q,q)}
  else if(th.pat==='stripes'){x.lineWidth=26;x.strokeStyle=A;for(let k=-PH;k<W+PH;k+=56){x.beginPath();x.moveTo(k,0);x.lineTo(k+PH*.55,PH);x.stroke()}}
@@ -792,7 +793,7 @@ async function shareCanvas(){
  else{x.fillRect(0,0,W,PH);x.fillStyle=B;const q=96;for(let yy=q/2,row=0;yy<PH+q;yy+=q*.86,row++)for(let xx=(row%2?q/2:0);xx<W+q;xx+=q){x.beginPath();x.arc(xx,yy,30,0,TAU);x.fill()}}
  x.strokeStyle=th.acc;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(30,PH*.6);x.bezierCurveTo(300,PH*.43,120,PH*.85,520,PH*.78);x.bezierCurveTo(820,PH*.71,760,PH*.87,1050,PH*.81);x.stroke()}
  x.drawImage(pc,0,PT,W,PH);
- const iz=PH-120,ix=(W-iz)/2,iy=PT+60;
+ const iz=PH-170,ix=(W-iz)/2+20,iy=PT+85;
  const yr=S.yrTxt.replace(' to ','–');x.save();x.translate(ix-26,iy+iz);x.rotate(-Math.PI/2);
  x.font=F(900,100);const ysz=100*(iz-8)/x.measureText(yr).width;x.font=F(900,ysz);x.lineJoin='round';x.lineWidth=16;x.strokeStyle=th.bg;x.strokeText(yr,0,0);x.fillStyle=th.acc;x.fillText(yr,0,0);x.lineWidth=4;x.strokeStyle=th.ink;x.strokeText(yr,0,0);x.restore();
  x.fillStyle=th.bg;x.fillRect(ix-14,iy-14,iz+28,iz+28);
@@ -809,7 +810,12 @@ async function cardImage(){const c=await shareCanvas();return new Promise(r=>c.t
 const fileName=()=>`washu-dining-recap-${(SUM.name||'my').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${SUM.yrTxt.replace(/\s+/g,'')}.png`;
 const busy=(b,on)=>{$(b).disabled=on};
 $('save').addEventListener('click',async()=>{if(!SUM)return;busy('save',true);
- try{const blob=await cardImage();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
+ /* phones: open the share sheet so "Save Image" puts it straight into Photos. The image is made
+    ahead of time so the share happens right on the tap, which Safari requires. */
+ const mobile=matchMedia('(pointer:coarse)').matches;
+ if(mobile&&SHARE_BLOB&&navigator.canShare){const file=new File([SHARE_BLOB],fileName(),{type:'image/png'});
+  if(navigator.canShare({files:[file]})){try{await navigator.share({files:[file]});smsg('Tap "Save Image" to put it in your Photos.')}catch(e){if(e&&e.name!=='AbortError')smsg('Couldn\'t open the share sheet. Press and hold the card to save it instead.')}finally{busy('save',false)}return}}
+ try{const blob=SHARE_BLOB||await cardImage();const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download=fileName();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   smsg('Saved. Look for it in your downloads.')}
  catch(e){smsg('Couldn\'t make the image in this browser.')}finally{busy('save',false)}});
 setup(false);
