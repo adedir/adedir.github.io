@@ -736,14 +736,14 @@ async function shareCanvas(){
  /* middle: top spots with bars on the left, two facts on the right */
  let y=690;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
  const BX=640,bmx=S.top5[0][1],bw=BX-(L-14);x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
- S.top5.forEach(([n,cnt],i)=>{const by=y+74+i*76,cy=by-16;x.save();x.globalAlpha=darkBg?.65:.5;x.fillStyle=barCols[i];x.beginPath();x.roundRect(L-14,by-44,Math.max(70,bw*cnt/bmx),56,12);x.fill();x.restore();
+ S.top5.forEach(([n,cnt],i)=>{const by=y+80+i*88,cy=by-17;x.save();x.globalAlpha=darkBg?.65:.5;x.fillStyle=barCols[i];x.beginPath();x.roundRect(L-14,by-50,Math.max(80,bw*cnt/bmx),66,14);x.fill();x.restore();
   /* the spot's logo in a little circle */
-  const cx=L+12,r=24,im=minis[i];x.fillStyle=im?logoBg(n):hi;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
+  const cx=L+14,r=27,im=minis[i];x.fillStyle=im?logoBg(n):hi;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
   if(im){x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();const k=Math.min(r*1.5/im.width,r*1.5/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);x.restore()}
   else{x.fillStyle=darkBg?'#161212':'#fff';x.font=F(900,26);x.textAlign='center';x.fillText(n[0].toUpperCase(),cx,cy+9);x.textAlign='left'}
-  x.fillStyle=th.ink;x.font=F(800,42);x.fillText(clip(n,800,42,BX-16-numW-24-(L+48)),L+48,by);x.textAlign='right';x.fillText(String(cnt),BX-16,by);x.textAlign='left'});
+  x.fillStyle=th.ink;x.font=F(800,42);x.fillText(clip(n,800,42,BX-16-numW-24-(L+54)),L+54,by);x.textAlign='right';x.fillText(String(cnt),BX-16,by);x.textAlign='left'});
  const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
- facts.forEach(([k,v,sub],i)=>{const sy=y+i*230;x.textAlign='right';const RX=W-L;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
+ facts.forEach(([k,v,sub],i)=>{const sy=y+i*250;x.textAlign='right';const RX=W-L;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
   fitSz(v,900,64,cw,36);x.fillText(v,RX,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),RX,sy+116);x.globalAlpha=1;x.textAlign='left'});
  /* bottom: a patterned frame around your most-visited spot's logo */
  /* drawn on its own canvas the size of the band, so no pattern can spill onto the text above
