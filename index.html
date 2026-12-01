@@ -743,7 +743,12 @@ async function shareCanvas(){
   x.font=F(900,60);x.fillStyle='#fff';x.fillText(clip(top,900,60,iz-60),ix+30,iy+iz-40)}
  /* lists */
  const L=80,R=570,cw=440;let y=1110;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
- S.top5.forEach(([n],i)=>{x.font=F(800,42);x.fillText(`${i+1}`,L,y+68+i*62);x.fillText(clip(n,800,42,cw-50),L+46,y+68+i*62)});
+ const bmx=S.top5[0][1],bw=R-L-24,darkBg=th.bg==='#161212';
+ let bc=(th.acc.match(/\d+(\.\d+)?/g)||[]).map(Number);if(bc.length<3){const h=th.acc.replace('#','');bc=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+ const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;for(let t=0;t<8&&(darkBg?lum(bc)<.5:lum(bc)>.75);t++)bc=mix(bc,darkBg?[255,255,255]:[0,0,0],.2);
+ const barC=rgb(bc);
+ S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62;x.save();x.globalAlpha=.45;x.fillStyle=barC;x.beginPath();x.roundRect(L-14,by-44,Math.max(60,bw*cnt/bmx),56,12);x.fill();x.restore();
+  x.fillStyle=th.ink;x.font=F(800,42);x.fillText(`${i+1}`,L,by);x.fillText(clip(n,800,42,cw-50),L+46,by)});
  [['Top day',S.day],['Top hour',S.hour],['Top month',S.month],['Longest streak',S.streak+(S.streak===1?' day':' days')]].forEach(([k,v],i)=>{const sy=y+i*100;
   x.globalAlpha=.75;x.font=F(600,30);x.fillText(k,R,sy);x.globalAlpha=1;x.font=F(800,44);x.fillText(clip(v,800,44,cw),R,sy+54)});
  y=1530;x.globalAlpha=.75;x.font=F(600,32);x.fillText(S.U==='order'?'Orders':'Purchases',L,y);x.fillText('Spent',R,y);x.globalAlpha=1;
