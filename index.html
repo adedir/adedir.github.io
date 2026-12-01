@@ -715,6 +715,7 @@ async function shareCanvas(){
  const [lg,food]=await Promise.all([logo?loadImg(logo):null,logo?null:svgImg(FOOD_ART[foodFor(top)](th.acc==='#161212'?'#F1B434':th.acc))]);
  const lc=lg?logoColor(lg):null;let sqA=null,sqB=null;
  if(lc){th.acc=rgb(lc);const bgc=logoBg(top);if(bgc!=='#fff'){sqA=sqB=bgc}else{sqA=rgb(mix(lc,[255,255,255],.86));sqB=rgb(mix(lc,[255,255,255],.7))}}
+ const minis=await Promise.all(S.top5.map(([n])=>{const l=logoFor(n,'small');return l?loadImg(l):null}));
  try{await Promise.all(['900 120px Archivo','800 40px Archivo','600 30px Archivo'].map(f=>document.fonts.load(f)))}catch(e){}
  const W=1080,H=1920,Q=2,c=document.createElement('canvas');c.width=W*Q;c.height=H*Q;const x=c.getContext('2d');x.scale(Q,Q);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';
  const F=(w,sz)=>`${w} ${sz}px Archivo, system-ui, sans-serif`;
@@ -732,9 +733,13 @@ async function shareCanvas(){
  x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,36);x.fillText(`spent on ${plural(S.N,S.U)} in ${S.yrTxt}`,L,ty+250);x.globalAlpha=1;
  /* middle: top spots with bars on the left, two facts on the right */
  let y=560;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
- const bmx=S.top5[0][1],bw=W/2-L+14;x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
- S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62;x.save();x.globalAlpha=.45;x.fillStyle=hi;x.beginPath();x.roundRect(L-14,by-44,Math.max(60,bw*cnt/bmx),56,12);x.fill();x.restore();
-  x.fillStyle=th.ink;x.font=F(800,42);x.textAlign='right';x.fillText(String(cnt),L+numW,by);x.textAlign='left';x.fillText(clip(n,800,42,cw-numW-20),L+numW+18,by)});
+ const BX=640,bmx=S.top5[0][1],bw=BX-(L-14);x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
+ S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62,cy=by-16;x.save();x.globalAlpha=.45;x.fillStyle=hi;x.beginPath();x.roundRect(L-14,by-44,Math.max(70,bw*cnt/bmx),56,12);x.fill();x.restore();
+  /* the spot's logo in a little circle */
+  const cx=L+12,r=24,im=minis[i];x.fillStyle=im?logoBg(n):hi;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
+  if(im){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const k=Math.min(r*1.5/im.width,r*1.5/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);x.restore()}
+  else{x.fillStyle=darkBg?'#161212':'#fff';x.font=F(900,26);x.textAlign='center';x.fillText(n[0].toUpperCase(),cx,cy+9);x.textAlign='left'}
+  x.fillStyle=th.ink;x.font=F(800,42);x.fillText(clip(n,800,42,BX-16-numW-24-(L+48)),L+48,by);x.textAlign='right';x.fillText(String(cnt),BX-16,by);x.textAlign='left'});
  const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
  facts.forEach(([k,v,sub],i)=>{const sy=y+i*200;x.textAlign='right';const RX=W-L;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
   fitSz(v,900,64,cw,36);x.fillText(v,RX,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),RX,sy+116);x.globalAlpha=1;x.textAlign='left'});
