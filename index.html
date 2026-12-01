@@ -559,8 +559,7 @@ function render(O,name,refunds){
 
  $('s9p').textContent=`You went back to ${topTied.length>1&&topTied.length<=3?andList(topTied)+' '+plural(topC,'time')+' each':topS+' '+plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  const dayTxt=topDays.length>1?topDays.map(w=>WD[w]).join(' & '):WDL[topW],hourTxt=pks.length>1?pks.map(hourLbl).join(' & '):hourLbl(pk),monTxt=topMs.length>1?topMs.map(m=>m.slice(0,3)).join(' & '):MN[pm];
- const foodT=new Map;spots.forEach(([n,c])=>{const f=foodFor(n);foodT.set(f,(foodT.get(f)||0)+c)});
- SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),foods:[...foodT].sort((a,b)=>b[1]-a[1]).slice(0,5).map(([f])=>FOOD_NAME[f]||f),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
+ SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
  $('sum').innerHTML='';const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;im.src=c.toDataURL('image/png');$('sum').replaceChildren(im)}).catch(()=>{});
 }
 
@@ -731,14 +730,14 @@ async function shareCanvas(){
   const z=r*1.45,k=Math.min(z/lg.width,z/lg.height);x.drawImage(lg,cx-lg.width*k/2,cy-lg.height*k/2,lg.width*k,lg.height*k)}
  else{x.font=F(900,60);x.fillStyle='#fff';x.fillText(clip(top,900,60,iz-60),ix+30,iy+iz-40)}
  /* lists */
- const L=80,R=570,cw=440;let y=1110;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.fillText('Top Foods',R,y);x.globalAlpha=1;
+ const L=80,R=570,cw=440;let y=1110;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
  S.top5.forEach(([n],i)=>{x.font=F(800,42);x.fillText(`${i+1}`,L,y+68+i*62);x.fillText(clip(n,800,42,cw-50),L+46,y+68+i*62)});
- S.foods.forEach((f,i)=>{x.font=F(800,42);x.fillText(`${i+1}`,R,y+68+i*62);x.fillText(clip(f,800,42,cw-50),R+46,y+68+i*62)});
+ [['Top day',S.day],['Top hour',S.hour],['Top month',S.month],['Longest streak',S.streak+(S.streak===1?' day':' days')]].forEach(([k,v],i)=>{const sy=y+i*100;
+  x.globalAlpha=.75;x.font=F(600,30);x.fillText(k,R,sy);x.globalAlpha=1;x.font=F(800,44);x.fillText(clip(v,800,44,cw),R,sy+54)});
  y=1530;x.globalAlpha=.75;x.font=F(600,32);x.fillText(S.U==='order'?'Orders':'Purchases',L,y);x.fillText('Spent',R,y);x.globalAlpha=1;
  x.font=F(900,104);x.fillText(S.N.toLocaleString('en-US'),L,y+110);const m=money(S.total);fitSz(m,900,104,W-R-60,50);x.fillText(m,R,y+110);
  /* footer */
- x.fillStyle=th.ink;x.beginPath();x.arc(L+34,1810,34,0,7);x.fill();x.fillStyle=th.bg;x.font=F(900,40);x.textAlign='center';x.fillText('W',L+34,1824);
- x.fillStyle=th.ink;x.textAlign='left';x.font=F(800,32);if(S.name)x.fillText(clip(`${S.name}'s year`,800,32,330),L+86,1822);
+ x.fillStyle=th.ink;x.textAlign='left';x.font=F(800,32);if(S.name)x.fillText(clip(`${S.name}'s year`,800,32,420),L,1822);
  x.textAlign='right';x.font=F(900,34);x.fillText('WASHU DINING RECAP',W-L,1822);x.textAlign='left';
  return c}
 async function cardImage(){const c=await shareCanvas();return new Promise(r=>c.toBlob(r,'image/png'))}
