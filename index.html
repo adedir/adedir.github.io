@@ -738,29 +738,31 @@ async function shareCanvas(){
  const BX=640,bmx=S.top5[0][1],bw=BX-(L-14);x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
  S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62,cy=by-16;x.save();x.globalAlpha=darkBg?.65:.5;x.fillStyle=barCols[i];x.beginPath();x.roundRect(L-14,by-44,Math.max(70,bw*cnt/bmx),56,12);x.fill();x.restore();
   /* the spot's logo in a little circle */
-  const cx=L+12,r=24,im=minis[i];x.fillStyle=im?logoBg(n):hi;x.beginPath();x.arc(cx,cy,r,0,7);x.fill();
-  if(im){x.save();x.beginPath();x.arc(cx,cy,r,0,7);x.clip();const k=Math.min(r*1.5/im.width,r*1.5/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);x.restore()}
+  const cx=L+12,r=24,im=minis[i];x.fillStyle=im?logoBg(n):hi;x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.fill();
+  if(im){x.save();x.beginPath();x.arc(cx,cy,r,0,Math.PI*2);x.clip();const k=Math.min(r*1.5/im.width,r*1.5/im.height);x.drawImage(im,cx-im.width*k/2,cy-im.height*k/2,im.width*k,im.height*k);x.restore()}
   else{x.fillStyle=darkBg?'#161212':'#fff';x.font=F(900,26);x.textAlign='center';x.fillText(n[0].toUpperCase(),cx,cy+9);x.textAlign='left'}
   x.fillStyle=th.ink;x.font=F(800,42);x.fillText(clip(n,800,42,BX-16-numW-24-(L+48)),L+48,by);x.textAlign='right';x.fillText(String(cnt),BX-16,by);x.textAlign='left'});
  const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
  facts.forEach(([k,v,sub],i)=>{const sy=y+i*200;x.textAlign='right';const RX=W-L;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,RX,sy);x.globalAlpha=1;
   fitSz(v,900,64,cw,36);x.fillText(v,RX,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),RX,sy+116);x.globalAlpha=1;x.textAlign='left'});
  /* bottom: a patterned frame around your most-visited spot's logo */
- const PT=980,PB=1920;x.save();x.beginPath();x.rect(0,PT,W,PB-PT);x.clip();
- const A=th.ink,B=th.bg,PH=PB-PT;x.translate(0,PT);x.fillStyle=A;
+ /* drawn on its own canvas the size of the band, so no pattern can spill onto the text above
+    (Safari on iPad didn't respect the clip for the large ring pattern) */
+ const PT=980,PB=1920,PH=PB-PT,pc=document.createElement('canvas');pc.width=W*Q;pc.height=PH*Q;
+ {const x=pc.getContext('2d');x.scale(Q,Q);const A=th.ink,B=th.bg,TAU=Math.PI*2;x.fillStyle=B;x.fillRect(0,0,W,PH);x.fillStyle=A;
  if(th.pat==='checker'){const q=64;for(let yy=0;yy<PH;yy+=q)for(let xx=0;xx<W;xx+=q)if(((xx+yy)/q)%2===0)x.fillRect(xx,yy,q,q)}
  else if(th.pat==='stripes'){x.lineWidth=26;x.strokeStyle=A;for(let k=-PH;k<W+PH;k+=56){x.beginPath();x.moveTo(k,0);x.lineTo(k+PH*.55,PH);x.stroke()}}
- else if(th.pat==='rings'){x.lineWidth=24;x.strokeStyle=A;for(let r=30;r<1700;r+=56){x.beginPath();x.arc(W*.95,PH*.92,r,0,7);x.stroke()}}
- else{x.fillRect(0,0,W,PH);x.fillStyle=B;const q=96;for(let yy=q/2,row=0;yy<PH+q;yy+=q*.86,row++)for(let xx=(row%2?q/2:0);xx<W+q;xx+=q){x.beginPath();x.arc(xx,yy,30,0,7);x.fill()}}
- x.strokeStyle=th.acc;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(30,560);x.bezierCurveTo(300,400,120,800,520,730);x.bezierCurveTo(820,670,760,820,1050,760);x.stroke();
- x.restore();
+ else if(th.pat==='rings'){x.lineWidth=24;x.strokeStyle=A;for(let r=30;r<1700;r+=56){x.beginPath();x.arc(W*.95,PH*.92,r,0,TAU);x.stroke()}}
+ else{x.fillRect(0,0,W,PH);x.fillStyle=B;const q=96;for(let yy=q/2,row=0;yy<PH+q;yy+=q*.86,row++)for(let xx=(row%2?q/2:0);xx<W+q;xx+=q){x.beginPath();x.arc(xx,yy,30,0,TAU);x.fill()}}
+ x.strokeStyle=th.acc;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(30,560);x.bezierCurveTo(300,400,120,800,520,730);x.bezierCurveTo(820,670,760,820,1050,760);x.stroke()}
+ x.drawImage(pc,0,PT,W,PH);
  const ix=250,iz=PB-PT-150,iy=PT+75;
  const yr=S.yrTxt.replace(' to ','–');x.save();x.translate(ix-26,iy+iz);x.rotate(-Math.PI/2);
  const ysz=fitSz(yr,900,200,iz,90);x.font=F(900,ysz);x.lineJoin='round';x.lineWidth=16;x.strokeStyle=th.bg;x.strokeText(yr,0,0);x.fillStyle=th.acc;x.fillText(yr,0,0);x.lineWidth=4;x.strokeStyle=th.ink;x.strokeText(yr,0,0);x.restore();
  x.fillStyle=th.bg;x.fillRect(ix-14,iy-14,iz+28,iz+28);
  if(lg&&lc){const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,sqA);ig.addColorStop(1,sqB);x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
   x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();x.fillStyle=th.acc;x.globalAlpha=.12;
-  [[ix+iz*.1,iy+iz*.12,110],[ix+iz*.92,iy+iz*.2,70],[ix+iz*.85,iy+iz*.9,120],[ix+iz*.15,iy+iz*.88,55]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.globalAlpha=1;
+  [[ix+iz*.1,iy+iz*.12,110],[ix+iz*.92,iy+iz*.2,70],[ix+iz*.85,iy+iz*.9,120],[ix+iz*.15,iy+iz*.88,55]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,Math.PI*2);x.fill()});x.globalAlpha=1;
   const k=Math.min(iz*.84/lg.width,iz*.74/lg.height),w=lg.width*k,h=lg.height*k;x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=30;x.shadowOffsetY=14;
   x.drawImage(lg,ix+(iz-w)/2,iy+(iz-h)/2,w,h);x.restore()}
  else{const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,th.acc);ig.addColorStop(1,th.acc==='#F1B434'?'#e39a12':th.acc==='#FF6D6A'?'#e24c4a':th.acc==='#BA0C2F'?'#971B2F':'#7fc9b7');x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
