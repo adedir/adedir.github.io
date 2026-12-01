@@ -299,6 +299,10 @@ h1,h2,.big{perspective:700px}
     </div>
   </section>
 
+  <section class="card c8" id="quizCard" hidden>
+    <div class="words anim"><p class="kick">Before we start</p><h2>Which spot was your #1?</h2><p id="quizP">Make your guess. Then we'll dig into the whole year.</p></div>
+    <div class="pic anim"><div class="quiz" id="quiz" role="group" aria-label="Guess your top spot"></div></div>
+  </section>
   <section class="card c1" hidden>
     <div class="words anim"><p class="kick" id="s1k"></p><p class="big" id="s1n"></p><h2 id="s1h"></h2><p id="s1p"></p></div>
     <div class="pic anim"><div class="fig"><svg id="bowls" aria-label="One food picture for every purchase"></svg></div></div>
@@ -306,10 +310,6 @@ h1,h2,.big{perspective:700px}
   <section class="card c2" hidden>
     <div class="words anim"><p class="kick">All in, you spent</p><p class="big" id="s2n"></p><p id="s2p"></p></div>
     <div class="pic anim"><div class="receipt" id="receipt"></div></div>
-  </section>
-  <section class="card c8" id="quizCard" hidden>
-    <div class="words anim"><p class="kick">Quick quiz</p><h2>Which spot was your #1?</h2><p id="quizP">Make your guess. Your answer comes next.</p></div>
-    <div class="pic anim"><div class="quiz" id="quiz" role="group" aria-label="Guess your top spot"></div></div>
   </section>
   <section class="card c3" hidden>
     <div class="words anim"><p class="kick">Your number one spot</p><h2 id="s3h"></h2><p id="s3p"></p></div>
@@ -523,11 +523,11 @@ function render(O,name,refunds){
   const opts=spots.slice(0,qn).map(([n])=>n);for(let k=opts.length-1;k>0;k--){const r=Math.floor(Math.random()*(k+1));[opts[k],opts[r]]=[opts[r],opts[k]]}
   const art=n=>{const l=logoFor(n,'small');return l?`<span class="qart" style="background:${logoBg(n)}"><img src="${l}" alt=""></span>`:`<span class="qart"><svg viewBox="0 0 100 100">${FOOD_ART[foodFor(n)]('#F1B434')}</svg></span>`};
   $('quiz').innerHTML=opts.map(n=>`<button type="button" class="qopt" data-n="${esc(n)}">${art(n)}<span>${esc(n)}</span><span class="qmark" aria-hidden="true"></span></button>`).join('');
-  $('quizP').textContent='Make your guess. Your answer comes next.';
+  $('quizP').textContent='Make your guess. Then we\'ll dig into the whole year.';
   $('quiz').onclick=e=>{const b=e.target.closest('.qopt');if(!b||b.disabled)return;const all=[...$('quiz').children];all.forEach(x=>x.disabled=true);
    const ok=b.dataset.n===topS;const right=all.find(x=>x.dataset.n===topS);
    right.classList.add('right');right.querySelector('.qmark').textContent='✓';
-   if(ok){$('quizP').textContent=`Nailed it! ${topS} was your #1 with ${plural(topC,U)}.`;burst(qCard)}
+   if(ok){$('quizP').textContent=`Nailed it! ${topS} was your #1.`;burst(qCard)}
    else{b.classList.add('wrong','shake');b.querySelector('.qmark').textContent='✕';$('quizP').textContent=`So close! It was ${topS}, not ${b.dataset.n}.`}
    all.forEach(x=>{if(x!==right&&x!==b)x.classList.add('dim')});
    setTimeout(()=>{if(cards[cur]===qCard)go(cur+1)},2200)}}
