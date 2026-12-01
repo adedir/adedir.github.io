@@ -559,7 +559,7 @@ function render(O,name,refunds){
 
  $('s9p').textContent=`You went back to ${topTied.length>1&&topTied.length<=3?andList(topTied)+' '+plural(topC,'time')+' each':topS+' '+plural(topC,'time')} and tried ${plural(spots.length,'spot')} in all. Based on ${span}.`;
  const dayTxt=topDays.length>1?topDays.map(w=>WD[w]).join(' & '):WDL[topW],hourTxt=pks.length>1?pks.map(hourLbl).join(' & '):hourLbl(pk),monTxt=topMs.length>1?topMs.map(m=>m.slice(0,3)).join(' & '):MN[pm];
- SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,nSpots:spots.length};
+ SUM={name,yrTxt,N,total,ghN,U,span,top5:spots.slice(0,5),topS,day:dayTxt,hour:hourTxt,month:monTxt,streak:best,streakTxt:best>1?`${fmtD(toDate(ds[ei-best+1]))} to ${fmtD(toDate(bestEnd))}`:'',big:{amt:big.amt,spot:big.spot,date:fmtD(big.dt)},nSpots:spots.length};
  $('sum').innerHTML='';const mySum=SUM;shareCanvas().then(c=>{if(SUM!==mySum)return;const im=new Image();im.alt=`${name?name+"'s":'Your'} WashU Dining Recap card: top spots ${top5.map(([n])=>n).join(', ')}; ${money(total)} spent`;c.toBlob(b=>{if(SUM!==mySum||!b)return;im.src=URL.createObjectURL(b);$('sum').replaceChildren(im)},'image/png')}).catch(()=>{});
 }
 
@@ -717,46 +717,47 @@ async function shareCanvas(){
  const clip=(t,w,sz,max)=>{x.font=F(w,sz);if(x.measureText(t).width<=max)return t;while(t.length>1&&x.measureText(t+'…').width>max)t=t.slice(0,-1);return t.trimEnd()+'…'};
  const fitSz=(t,w,sz,max,min=24)=>{x.font=F(w,sz);while(x.measureText(t).width>max&&sz>min){sz-=2;x.font=F(w,sz)}return sz};
  x.fillStyle=th.bg;x.fillRect(0,0,W,H);
- /* patterned frame */
- const PH=1000;x.save();x.beginPath();x.rect(0,0,W,PH);x.clip();
- const A=th.ink,B=th.bg;x.fillStyle=B;x.fillRect(0,0,W,PH);x.fillStyle=A;
+ const L=80,R=570,cw=440,darkBg=th.bg==='#161212';
+ let bc=(th.acc.match(/\d+(\.\d+)?/g)||[]).map(Number);if(bc.length<3){const h=th.acc.replace('#','');bc=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
+ const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;for(let t=0;t<8&&(darkBg?lum(bc)<.5:lum(bc)>.75);t++)bc=mix(bc,darkBg?[255,255,255]:[0,0,0],.2);
+ const hi=rgb(bc);
+ /* top: whose year it is, and the total */
+ x.fillStyle=th.ink;let ty=S.name?150:190;
+ if(S.name){fitSz(`${S.name}'s year in food`,900,76,W-L*2,40);x.fillText(`${S.name}'s year in food`,L,ty+40);ty+=80}
+ const m=money(S.total);fitSz(m,900,190,W-L*2,80);x.fillStyle=hi;x.fillText(m,L,ty+190);
+ x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,36);x.fillText(`spent on ${plural(S.N,S.U)} in ${S.yrTxt}`,L,ty+250);x.globalAlpha=1;
+ /* middle: top spots with bars on the left, two facts on the right */
+ let y=620;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
+ const bmx=S.top5[0][1],bw=R-L-24;x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
+ S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62;x.save();x.globalAlpha=.45;x.fillStyle=hi;x.beginPath();x.roundRect(L-14,by-44,Math.max(60,bw*cnt/bmx),56,12);x.fill();x.restore();
+  x.fillStyle=th.ink;x.font=F(800,42);x.textAlign='right';x.fillText(String(cnt),L+numW,by);x.textAlign='left';x.fillText(clip(n,800,42,cw-numW-20),L+numW+18,by)});
+ const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
+ facts.forEach(([k,v,sub],i)=>{const sy=y+i*170;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,R,sy);x.globalAlpha=1;
+  fitSz(v,900,64,cw,36);x.fillText(v,R,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),R,sy+116);x.globalAlpha=1});
+ /* bottom: a patterned frame around your most-visited spot's logo */
+ const PT=1000,PB=1830;x.save();x.beginPath();x.rect(0,PT,W,PB-PT);x.clip();
+ const A=th.ink,B=th.bg,PH=PB-PT;x.translate(0,PT);x.fillStyle=A;
  if(th.pat==='checker'){const q=64;for(let yy=0;yy<PH;yy+=q)for(let xx=0;xx<W;xx+=q)if(((xx+yy)/q)%2===0)x.fillRect(xx,yy,q,q)}
  else if(th.pat==='stripes'){x.lineWidth=26;x.strokeStyle=A;for(let k=-PH;k<W+PH;k+=56){x.beginPath();x.moveTo(k,0);x.lineTo(k+PH*.55,PH);x.stroke()}}
  else if(th.pat==='rings'){x.lineWidth=24;x.strokeStyle=A;for(let r=30;r<1700;r+=56){x.beginPath();x.arc(W*.95,PH*.92,r,0,7);x.stroke()}}
  else{x.fillRect(0,0,W,PH);x.fillStyle=B;const q=96;for(let yy=q/2,row=0;yy<PH+q;yy+=q*.86,row++)for(let xx=(row%2?q/2:0);xx<W+q;xx+=q){x.beginPath();x.arc(xx,yy,30,0,7);x.fill()}}
- /* a loose scribble across the frame, like a marker doodle */
- x.strokeStyle=th.acc;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(30,700);x.bezierCurveTo(300,520,120,960,520,880);x.bezierCurveTo(820,820,760,980,1050,900);x.stroke();
+ x.strokeStyle=th.acc;x.lineWidth=7;x.lineCap='round';x.beginPath();x.moveTo(30,560);x.bezierCurveTo(300,400,120,800,520,730);x.bezierCurveTo(820,670,760,820,1050,760);x.stroke();
  x.restore();
- /* the year, running up the left side */
- const yr=S.yrTxt.replace(' to ','–');x.save();x.translate(196,880);x.rotate(-Math.PI/2);
- const ysz=fitSz(yr,900,220,780,90);x.font=F(900,ysz);x.lineJoin='round';x.lineWidth=16;x.strokeStyle=th.bg;x.strokeText(yr,0,0);x.fillStyle=th.acc;x.fillText(yr,0,0);x.lineWidth=4;x.strokeStyle=th.ink;x.strokeText(yr,0,0);x.restore();
- /* the picture: your top spot's logo, big, on a tint of its own color */
- const ix=220,iy=90,iz=790;x.fillStyle=th.bg;x.fillRect(ix-14,iy-14,iz+28,iz+28);
+ const ix=250,iz=PB-PT-120,iy=PT+60;
+ const yr=S.yrTxt.replace(' to ','–');x.save();x.translate(ix-26,iy+iz);x.rotate(-Math.PI/2);
+ const ysz=fitSz(yr,900,200,iz,90);x.font=F(900,ysz);x.lineJoin='round';x.lineWidth=16;x.strokeStyle=th.bg;x.strokeText(yr,0,0);x.fillStyle=th.acc;x.fillText(yr,0,0);x.lineWidth=4;x.strokeStyle=th.ink;x.strokeText(yr,0,0);x.restore();
+ x.fillStyle=th.bg;x.fillRect(ix-14,iy-14,iz+28,iz+28);
  if(lg&&lc){const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,sqA);ig.addColorStop(1,sqB);x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
   x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();x.fillStyle=th.acc;x.globalAlpha=.12;
-  [[ix+iz*.1,iy+iz*.12,120],[ix+iz*.92,iy+iz*.2,80],[ix+iz*.85,iy+iz*.9,140],[ix+iz*.15,iy+iz*.88,60]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.globalAlpha=1;
+  [[ix+iz*.1,iy+iz*.12,110],[ix+iz*.92,iy+iz*.2,70],[ix+iz*.85,iy+iz*.9,120],[ix+iz*.15,iy+iz*.88,55]].forEach(([a,b,r])=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()});x.globalAlpha=1;
   const k=Math.min(iz*.84/lg.width,iz*.74/lg.height),w=lg.width*k,h=lg.height*k;x.shadowColor='rgba(0,0,0,.18)';x.shadowBlur=30;x.shadowOffsetY=14;
   x.drawImage(lg,ix+(iz-w)/2,iy+(iz-h)/2,w,h);x.restore()}
  else{const ig=x.createLinearGradient(ix,iy,ix+iz,iy+iz);ig.addColorStop(0,th.acc);ig.addColorStop(1,th.acc==='#F1B434'?'#e39a12':th.acc==='#FF6D6A'?'#e24c4a':th.acc==='#BA0C2F'?'#971B2F':'#7fc9b7');x.fillStyle=ig;x.fillRect(ix,iy,iz,iz);
-  x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();
-  if(food)x.drawImage(food,ix+iz*.06,iy+iz*.02,iz*.88,iz*.88);x.restore();
-  x.font=F(900,60);x.fillStyle='#fff';x.fillText(clip(top,900,60,iz-60),ix+30,iy+iz-40)}
- /* lists */
- const L=80,R=570,cw=440;let y=1110;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText('Top Spots',L,y);x.globalAlpha=1;
- const bmx=S.top5[0][1],bw=R-L-24,darkBg=th.bg==='#161212';
- let bc=(th.acc.match(/\d+(\.\d+)?/g)||[]).map(Number);if(bc.length<3){const h=th.acc.replace('#','');bc=[0,2,4].map(i=>parseInt(h.slice(i,i+2),16))}
- const lum=c=>(.2126*c[0]+.7152*c[1]+.0722*c[2])/255;for(let t=0;t<8&&(darkBg?lum(bc)<.5:lum(bc)>.75);t++)bc=mix(bc,darkBg?[255,255,255]:[0,0,0],.2);
- const barC=rgb(bc);
- x.font=F(800,42);const numW=Math.max(...S.top5.map(([,c])=>x.measureText(String(c)).width));
- S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62;x.save();x.globalAlpha=.45;x.fillStyle=barC;x.beginPath();x.roundRect(L-14,by-44,Math.max(60,bw*cnt/bmx),56,12);x.fill();x.restore();
-  x.fillStyle=th.ink;x.font=F(800,42);x.textAlign='right';x.fillText(String(cnt),L+numW,by);x.textAlign='left';x.fillText(clip(n,800,42,cw-numW-20),L+numW+18,by)});
- [['Top day',S.day],['Top hour',S.hour],['Top month',S.month],['Longest streak',S.streak+(S.streak===1?' day':' days')]].forEach(([k,v],i)=>{const sy=y+i*100;
-  x.globalAlpha=.75;x.font=F(600,30);x.fillText(k,R,sy);x.globalAlpha=1;x.font=F(800,44);x.fillText(clip(v,800,44,cw),R,sy+54)});
- y=1530;x.globalAlpha=.75;x.font=F(600,32);x.fillText(S.U==='order'?'Orders':'Purchases',L,y);x.fillText('Spent',R,y);x.globalAlpha=1;
- x.font=F(900,104);x.fillText(S.N.toLocaleString('en-US'),L,y+110);const m=money(S.total);fitSz(m,900,104,W-R-60,50);x.fillText(m,R,y+110);
+  x.save();x.beginPath();x.rect(ix,iy,iz,iz);x.clip();if(food)x.drawImage(food,ix+iz*.08,iy+iz*.02,iz*.84,iz*.84);x.restore();
+  x.font=F(900,54);x.fillStyle='#fff';x.fillText(clip(top,900,54,iz-60),ix+30,iy+iz-36)}
  /* footer */
- x.fillStyle=th.ink;x.textAlign='left';x.font=F(800,32);if(S.name)x.fillText(clip(`${S.name}'s year`,800,32,420),L,1822);
- x.textAlign='right';x.font=F(900,34);x.fillText('WASHU DINING RECAP',W-L,1822);x.textAlign='left';
+ x.fillStyle=th.ink;x.globalAlpha=.8;x.font=F(600,30);x.fillText(`Most visited: ${clip(top,600,30,520)}`,L,1888);x.globalAlpha=1;
+ x.textAlign='right';x.font=F(900,32);x.fillText('WASHU DINING RECAP',W-L,1888);x.textAlign='left';
  return c}
 async function cardImage(){const c=await shareCanvas();return new Promise(r=>c.toBlob(r,'image/png'))}
 const fileName=()=>`washu-dining-recap-${(SUM.name||'my').toLowerCase().replace(/[^a-z0-9]+/g,'-')}-${SUM.yrTxt.replace(/\s+/g,'')}.png`;
