@@ -736,12 +736,10 @@ async function shareCanvas(){
  S.top5.forEach(([n,cnt],i)=>{const by=y+68+i*62;x.save();x.globalAlpha=.45;x.fillStyle=hi;x.beginPath();x.roundRect(L-14,by-44,Math.max(60,bw*cnt/bmx),56,12);x.fill();x.restore();
   x.fillStyle=th.ink;x.font=F(800,42);x.textAlign='right';x.fillText(String(cnt),L+numW,by);x.textAlign='left';x.fillText(clip(n,800,42,cw-numW-20),L+numW+18,by)});
  const facts=[['Priciest meal',money(S.big.amt),`${S.big.spot}, ${S.big.date}`],S.streak>1?['Longest streak',`${S.streak} days`,S.streakTxt]:['Favorite day',S.day,`around ${S.hour}`]];
- facts.forEach(([k,v,sub],i)=>{const sy=y+i*162;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,R,sy);x.globalAlpha=1;
+ facts.forEach(([k,v,sub],i)=>{const sy=y+i*200;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,32);x.fillText(k,R,sy);x.globalAlpha=1;
   fitSz(v,900,64,cw,36);x.fillText(v,R,sy+72);x.globalAlpha=.8;x.font=F(600,30);x.fillText(clip(sub,600,30,cw),R,sy+116);x.globalAlpha=1});
- /* a row of three quick stats */
- [['Top day',S.day],['Top hour',S.hour],['Top month',S.month]].forEach(([k,v],i)=>{const sx=L+i*320;x.fillStyle=th.ink;x.globalAlpha=.75;x.font=F(600,30);x.fillText(k,sx,980);x.globalAlpha=1;fitSz(v,800,48,290,26);x.fillText(v,sx,1038)});
  /* bottom: a patterned frame around your most-visited spot's logo */
- const PT=1100,PB=1920;x.save();x.beginPath();x.rect(0,PT,W,PB-PT);x.clip();
+ const PT=980,PB=1920;x.save();x.beginPath();x.rect(0,PT,W,PB-PT);x.clip();
  const A=th.ink,B=th.bg,PH=PB-PT;x.translate(0,PT);x.fillStyle=A;
  if(th.pat==='checker'){const q=64;for(let yy=0;yy<PH;yy+=q)for(let xx=0;xx<W;xx+=q)if(((xx+yy)/q)%2===0)x.fillRect(xx,yy,q,q)}
  else if(th.pat==='stripes'){x.lineWidth=26;x.strokeStyle=A;for(let k=-PH;k<W+PH;k+=56){x.beginPath();x.moveTo(k,0);x.lineTo(k+PH*.55,PH);x.stroke()}}
